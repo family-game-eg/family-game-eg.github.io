@@ -278,8 +278,8 @@ bFace.onclick = () => {
     const head = model.getObjectByName('head');
     const p = new THREE.Vector3();
     if (head) head.getWorldPosition(p); else p.set(character.position.x, 1.6, character.position.z);
-    controls.target.copy(p).add(new THREE.Vector3(0, -0.02, 0));
-    camera.position.copy(p).add(new THREE.Vector3(0.42, 0.06, 1.15));
+    controls.target.copy(p).add(new THREE.Vector3(0, -0.10, 0));
+    camera.position.copy(p).add(new THREE.Vector3(0.62, 0.16, 2.35));
     controls.update();
   } else {
     controls.target.set(character.position.x, 0.95, character.position.z);
@@ -441,7 +441,27 @@ window.__char = {
   pos: () => [character.position.x, character.position.z],
   firstFrameMs: () => firstFrame,
   dbg: () => window.__dbg,
-  setMode: (m) => setMode(m)
+  setMode: (m) => setMode(m),
+  view: (azDeg, dist, ty) => {
+    state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
+    state.face = false; bFace.classList.remove('on');
+    const a = azDeg * Math.PI / 180;
+    const t = new THREE.Vector3(character.position.x, ty, character.position.z);
+    controls.target.copy(t);
+    camera.position.set(t.x + Math.sin(a) * dist, ty + dist * 0.10, t.z + Math.cos(a) * dist);
+    controls.update();
+  },
+  headView: (dist) => {
+    state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
+    state.face = false; bFace.classList.remove('on');
+    const head = model && model.getObjectByName('head');
+    const p = new THREE.Vector3();
+    if (head) head.getWorldPosition(p); else p.set(character.position.x, 1.5, character.position.z);
+    controls.target.copy(p).add(new THREE.Vector3(0, -0.08, 0));
+    camera.position.copy(p).add(new THREE.Vector3(0.34 * dist, 0.12 * dist, dist));
+    controls.update();
+  },
+  yaw: (d) => { if (model) model.rotation.y = d * Math.PI / 180; }
 };
 </script>
 </body>
