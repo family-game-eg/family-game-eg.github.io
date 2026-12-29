@@ -317,8 +317,9 @@ scene.add(character);
 const hips = new THREE.Group(); hips.position.y = 0.95; character.add(hips); rig.hips = hips;
 const spine = new THREE.Group(); spine.position.y = 0.02; hips.add(spine); rig.spine = spine;
 const chest = new THREE.Group(); chest.position.y = 0.16; spine.add(chest); rig.chest = chest;
-const neck = new THREE.Group(); neck.position.y = 0.20; chest.add(neck); rig.neck = neck;
-const head = new THREE.Group(); head.position.y = 0.055; neck.add(head); rig.head = head;
+const neck = new THREE.Group(); neck.position.y = 0.255; chest.add(neck); rig.neck = neck;
+const head = new THREE.Group(); head.position.y = 0.062; neck.add(head); rig.head = head;
+addMesh(neck, taper(0.052, 0.048, 0.09), M.skin, [0, 0.005, 0]);
 
 /* ---- torso ---- */
 {
@@ -385,14 +386,14 @@ const head = new THREE.Group(); head.position.y = 0.055; neck.add(head); rig.hea
     const eye = new THREE.Group();
     eye.position.set(x, 0.014, -0.092);
     H.add(eye);
-    const white = new THREE.Mesh(new THREE.SphereGeometry(0.0165, 14, 12), M.eyeWhite);
+    const white = new THREE.Mesh(new THREE.SphereGeometry(0.0182, 14, 12), M.eyeWhite);
     white.scale.set(1, 0.86, 0.75);
     eye.add(white);
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0082, 12, 10), M.iris);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0094, 12, 10), M.iris);
     iris.position.set(0, 0, -0.0115);
     iris.scale.set(1, 1, 0.55);
     eye.add(iris);
-    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 10, 8), M.dark);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0048, 10, 8), M.dark);
     pupil.position.set(0, 0, -0.0148);
     pupil.scale.set(1, 1, 0.5);
     eye.add(pupil);
@@ -498,10 +499,10 @@ function braidMesh(points, count, size, mat) {
 {
   const mantle = new THREE.Group();
   chest.add(mantle);
-  mantle.position.y = 0.10;
+  mantle.position.y = 0.015;
   // collar base
   const base = addMesh(mantle, latheGeo([
-    [0.085, 0.02], [0.16, 0.0], [0.215, -0.03], [0.235, -0.07], [0.225, -0.10], [0.15, -0.085], [0.09, -0.03], [0.001, -0.02]
+    [0.085, 0.03], [0.155, 0.01], [0.198, -0.02], [0.212, -0.055], [0.202, -0.085], [0.14, -0.07], [0.085, -0.02], [0.001, -0.01]
   ], 26), M.furDark, [0, 0, 0], null, [1, 1, 0.86]);
   // tufts
   const tuftGeo = new THREE.ConeGeometry(0.026, 0.082, 5, 1);
@@ -513,7 +514,7 @@ function braidMesh(points, count, size, mat) {
   for (let i = 0; i < N; i++) {
     const ring = i < 130 ? 0 : 1;
     const a = Math.random() * Math.PI * 2;
-    const r = (ring ? 0.195 : 0.16) + Math.random() * 0.035;
+    const r = (ring ? 0.175 : 0.145) + Math.random() * 0.03;
     const y = (ring ? -0.07 : -0.005) + Math.random() * 0.035;
     const px = Math.sin(a) * r, pz = Math.cos(a) * r * 0.85;
     e.set(Math.PI * 0.5 + (Math.random() - 0.5) * 0.55 + 0.5, a, (Math.random() - 0.5) * 0.6);
@@ -793,7 +794,7 @@ bFace.onclick = () => {
     state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
     const p = rig.head.getWorldPosition(new THREE.Vector3());
     controls.target.copy(p).add(new THREE.Vector3(0, -0.005, 0));
-    camera.position.copy(p).add(new THREE.Vector3(0.20, 0.02, 0.40));
+    camera.position.copy(p).add(new THREE.Vector3(0.30, 0.05, 0.62));
     controls.update();
   } else {
     controls.target.set(character.position.x, 1.0, character.position.z);
