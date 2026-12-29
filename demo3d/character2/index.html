@@ -235,6 +235,7 @@ const bTurn = document.getElementById('bTurn');
 const bFace = document.getElementById('bFace');
 
 let mixer = null, actions = {}, current = null, model = null, modelHeight = 1.78;
+const WALK_YAW = 2.39; /* rad: corrects the walk/run clip's facing so the character faces the camera */
 let frames = 0, fpsAcc = 0, fpsTimer = 0, fps = 0, firstFrame = null;
 const startAt = performance.now();
 const camTargetPrev = new THREE.Vector3().copy(controls.target);
@@ -260,6 +261,8 @@ function setMode(m) {
   if (m === 'idle') play('Idle');
   if (m === 'walk') play('Walking_A');
   if (m === 'run') play('Running_A');
+  /* the walk/run clips face the model away from the default camera; turn it back */
+  if (model) model.rotation.y = (m === 'idle') ? 0 : WALK_YAW;
 }
 bIdle.onclick = () => setMode('idle');
 bWalk.onclick = () => setMode('walk');
