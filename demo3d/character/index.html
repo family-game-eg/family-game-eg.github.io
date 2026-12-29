@@ -267,10 +267,10 @@ const M = {
   leatherDark: new THREE.MeshStandardMaterial({map: TEX.leather, color: 0x4d3623, roughness: 0.78, metalness: 0.05, envMapIntensity: 0.6}),
   iron: new THREE.MeshStandardMaterial({color: 0x9aa2a8, roughness: 0.32, metalness: 0.96, envMapIntensity: 1.25}),
   ironDark: new THREE.MeshStandardMaterial({color: 0x5a6066, roughness: 0.45, metalness: 0.9, envMapIntensity: 1.0}),
-  fur: new THREE.MeshStandardMaterial({map: TEX.fur, bumpMap: TEX.furBump, bumpScale: 0.02, color: 0xc9b394, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.35}),
+  fur: new THREE.MeshStandardMaterial({map: TEX.fur, bumpMap: TEX.furBump, bumpScale: 0.02, color: 0xa8957a, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.25}),
   furDark: new THREE.MeshStandardMaterial({map: TEX.fur, color: 0x8d7a60, roughness: 0.98, metalness: 0.0, envMapIntensity: 0.3}),
-  hair: new THREE.MeshStandardMaterial({color: 0xc79f55, roughness: 0.62, metalness: 0.06, envMapIntensity: 0.7}),
-  hairDark: new THREE.MeshStandardMaterial({color: 0x9c7838, roughness: 0.66, metalness: 0.05, envMapIntensity: 0.6}),
+  hair: new THREE.MeshStandardMaterial({color: 0xa9863f, roughness: 0.72, metalness: 0.03, envMapIntensity: 0.5}),
+  hairDark: new THREE.MeshStandardMaterial({color: 0x8a6a2e, roughness: 0.75, metalness: 0.03, envMapIntensity: 0.45}),
   cloth: new THREE.MeshStandardMaterial({color: 0x6a6152, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.35}),
   clothDark: new THREE.MeshStandardMaterial({color: 0x3d3a33, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.3}),
   wood: new THREE.MeshStandardMaterial({map: TEX.wood, bumpMap: TEX.wood, bumpScale: 0.008, color: 0x9a7550, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.4}),
@@ -418,8 +418,8 @@ const head = new THREE.Group(); head.position.y = 0.055; neck.add(head); rig.hea
   addMesh(H, new THREE.SphereGeometry(0.028, 12, 8), M.hair, [0, -0.044, -0.096], [0, 0, 0], [1.35, 0.42, 0.6]);
 
   // beard: shell around jaw
-  const beard = addMesh(H, new THREE.SphereGeometry(0.082, 22, 16, 0, Math.PI * 2, Math.PI * 0.36, Math.PI * 0.64), M.hair,
-    [0, -0.012, -0.012], null, [1.02, 1.15, 1.02]);
+  const beard = addMesh(H, new THREE.SphereGeometry(0.098, 24, 16, 0, Math.PI * 2, Math.PI * 0.60, Math.PI * 0.40), M.hair,
+    [0, -0.004, -0.008], null, [1.0, 1.12, 1.0]);
   beard.material = M.hair;
   // braided beard tips
   for (let i = -1; i <= 1; i++) {
@@ -427,8 +427,8 @@ const head = new THREE.Group(); head.position.y = 0.055; neck.add(head); rig.hea
   }
 
   // hair: swept-back cap
-  const cap = addMesh(H, new THREE.SphereGeometry(0.112, 26, 20, 0, Math.PI * 2, 0, Math.PI * 0.62), M.hair,
-    [0, 0.022, 0.012], null, [1.0, 1.02, 1.04]);
+  const cap = addMesh(H, new THREE.SphereGeometry(0.112, 26, 20, 0, Math.PI * 2, 0, Math.PI * 0.44), M.hair,
+    [0, 0.026, 0.016], null, [1.0, 1.02, 1.04]);
   cap.castShadow = true;
   // fringe strands over the brow
   for (let i = 0; i < 9; i++) {
@@ -439,15 +439,15 @@ const head = new THREE.Group(); head.position.y = 0.055; neck.add(head); rig.hea
   }
   // strand layer so the hair reads as hair, not a helmet
   {
-    const strandGeo = new THREE.CapsuleGeometry(0.0075, 0.062, 3, 5);
-    const N = 90;
+    const strandGeo = new THREE.CapsuleGeometry(0.0055, 0.045, 3, 5);
+    const N = 80;
     const strands = new THREE.InstancedMesh(strandGeo, M.hairDark, N);
     strands.castShadow = true;
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3(), dir = new THREE.Vector3();
     for (let i = 0; i < N; i++) {
       const az = Math.random() * Math.PI * 2;
-      const pol = 0.12 + Math.random() * 0.95;
+      const pol = 0.1 + Math.random() * 0.62;
       pos.set(Math.sin(pol) * Math.cos(az) * 0.108, Math.cos(pol) * 0.108 + 0.022, Math.sin(pol) * Math.sin(az) * 0.108 + 0.012);
       dir.copy(pos).normalize().multiplyScalar(0.45).add(new THREE.Vector3(0.15, 0.1, 0.9)).normalize();
       q.setFromUnitVectors(up, dir);
@@ -504,14 +504,14 @@ function braidMesh(points, count, size, mat) {
     [0.085, 0.02], [0.16, 0.0], [0.215, -0.03], [0.235, -0.07], [0.225, -0.10], [0.15, -0.085], [0.09, -0.03], [0.001, -0.02]
   ], 26), M.furDark, [0, 0, 0], null, [1, 1, 0.86]);
   // tufts
-  const tuftGeo = new THREE.ConeGeometry(0.030, 0.105, 5, 1);
-  const N = 190;
+  const tuftGeo = new THREE.ConeGeometry(0.026, 0.082, 5, 1);
+  const N = 240;
   const tufts = new THREE.InstancedMesh(tuftGeo, M.fur, N);
   tufts.castShadow = true;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const col = new THREE.Color();
   for (let i = 0; i < N; i++) {
-    const ring = i < 105 ? 0 : 1;
+    const ring = i < 130 ? 0 : 1;
     const a = Math.random() * Math.PI * 2;
     const r = (ring ? 0.195 : 0.16) + Math.random() * 0.035;
     const y = (ring ? -0.07 : -0.005) + Math.random() * 0.035;
@@ -521,7 +521,7 @@ function braidMesh(points, count, size, mat) {
     const s = 0.8 + Math.random() * 0.5;
     m.compose(new THREE.Vector3(px, y, pz), q, new THREE.Vector3(s, s * (0.9 + Math.random() * 0.7), s));
     tufts.setMatrixAt(i, m);
-    col.setHSL(0.09, 0.16, 0.5 + Math.random() * 0.22);
+    col.setHSL(0.09, 0.10, 0.46 + Math.random() * 0.2);
     tufts.setColorAt(i, col);
   }
   tufts.instanceMatrix.needsUpdate = true;
@@ -792,8 +792,8 @@ bFace.onclick = () => {
   if (state.face) {
     state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
     const p = rig.head.getWorldPosition(new THREE.Vector3());
-    controls.target.copy(p);
-    camera.position.copy(p).add(new THREE.Vector3(0.42, 0.06, 0.52));
+    controls.target.copy(p).add(new THREE.Vector3(0, -0.005, 0));
+    camera.position.copy(p).add(new THREE.Vector3(0.20, 0.02, 0.40));
     controls.update();
   } else {
     controls.target.set(character.position.x, 1.0, character.position.z);
