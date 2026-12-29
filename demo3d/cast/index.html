@@ -351,9 +351,10 @@ function select(i) {
   const hp = new THREE.Vector3();
   if (head) head.getWorldPosition(hp); else hp.set(p.x, p.y + 1.55, p.z);
   const vFov = camera.fov * Math.PI / 180;
-  const dist = (1.05 / (2 * Math.tan(vFov / 2))) * 1.05;
-  camGoal = new THREE.Vector3(hp.x + dist * 0.13, hp.y + dist * 0.02, hp.z + dist);
-  tgtGoal = new THREE.Vector3(hp.x, hp.y - 0.06, hp.z);
+  const dist = (1.05 / (2 * Math.tan(vFov / 2))) * 2.1;
+  camGoal = new THREE.Vector3(hp.x + dist * 0.10, hp.y + 0.10, hp.z + dist);
+  tgtGoal = new THREE.Vector3(hp.x, hp.y + 0.02, hp.z);
+  camera.position.copy(camGoal); camTgt.copy(tgtGoal); camera.lookAt(camTgt);
   document.getElementById('cName').textContent = c.name;
   document.getElementById('cLine').textContent = c.line;
   document.getElementById('card').classList.add('on');
