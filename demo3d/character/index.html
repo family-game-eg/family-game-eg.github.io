@@ -59,7 +59,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 /* ------------------------------------------------------------------ renderer */
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias: (window.devicePixelRatio || 1) < 2.5, powerPreference: 'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -69,7 +69,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 80);
-camera.position.set(2.2, 1.45, 3.4);
+camera.position.set(1.85, 1.42, 3.15);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.0, 0);
@@ -309,6 +309,7 @@ function addMesh(parent, geo, mat, pos, rot, scale) {
 /* ------------------------------------------------------------------ character rig */
 const rig = {};
 const character = new THREE.Group();
+character.rotation.y = Math.PI;
 character.scale.setScalar(1.16);
 character.position.y = -0.062;
 scene.add(character);
@@ -796,7 +797,7 @@ bFace.onclick = () => {
     controls.update();
   } else {
     controls.target.set(character.position.x, 1.0, character.position.z);
-    camera.position.set(character.position.x + 2.2, 1.45, character.position.z + 3.4);
+    camera.position.set(character.position.x + 1.85, 1.42, character.position.z + 3.15);
     controls.update();
   }
 };
@@ -834,7 +835,12 @@ function tick() {
   const cx = Math.sin(state.angle) * WALK_RADIUS * state.blend;
   const cz = Math.cos(state.angle) * WALK_RADIUS * state.blend;
   character.position.set(cx, -0.062, cz);
-  character.rotation.y = Math.atan2(-Math.cos(state.angle), Math.sin(state.angle));
+  const walkYaw = Math.atan2(-Math.cos(state.angle), Math.sin(state.angle));
+  const wantYaw = state.blend > 0.35 ? walkYaw : Math.PI;
+  let dy = wantYaw - character.rotation.y;
+  while (dy > Math.PI) dy -= Math.PI * 2;
+  while (dy < -Math.PI) dy += Math.PI * 2;
+  character.rotation.y += dy * Math.min(1, dt * (state.blend > 0.35 ? 7 : 3));
 
   // contact shadow follows
   rig.blob.position.set(character.position.x, 0.006, character.position.z);
