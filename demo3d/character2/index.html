@@ -74,10 +74,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 80);
-camera.position.set(1.85, 1.42, 3.15);
+camera.position.set(CAM_D * 0.45, 1.5, CAM_D * 0.9);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.0, 0);
+controls.target.set(0, 0.95, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 0.4;
@@ -215,6 +215,10 @@ const TEX = {stone: tex(stoneTex(), 6, true), fur: tex(furTex(), 2, true)};
 const character = new THREE.Group();
 scene.add(character);
 
+const PARAMS = new URLSearchParams(location.search);
+const IDLE_YAW = PARAMS.get('yaw') === '0' ? 0 : Math.PI;
+const CAM_D = parseFloat(PARAMS.get('d') || '5.2');
+
 const state = {
   mode: 'idle', angle: Math.PI * 0.9, turn: false, face: false,
   blendSpeed: 0
@@ -277,8 +281,8 @@ bFace.onclick = () => {
     camera.position.copy(p).add(new THREE.Vector3(0.34, 0.06, 0.66));
     controls.update();
   } else {
-    controls.target.set(character.position.x, 1.0, character.position.z);
-    camera.position.set(character.position.x + 1.85, 1.42, character.position.z + 3.15);
+    controls.target.set(character.position.x, 0.95, character.position.z);
+    camera.position.set(character.position.x + CAM_D * 0.45, 1.5, character.position.z + CAM_D * 0.9);
     controls.update();
   }
 };
@@ -398,7 +402,7 @@ function tick() {
   character.position.set(cx, 0, cz);
 
   const walkYaw = Math.atan2(-Math.cos(state.angle), Math.sin(state.angle));
-  const wantYaw = spd > 0 ? walkYaw : Math.PI;
+  const wantYaw = spd > 0 ? walkYaw : IDLE_YAW;
   let dy = wantYaw - character.rotation.y;
   while (dy > Math.PI) dy -= Math.PI * 2;
   while (dy < -Math.PI) dy += Math.PI * 2;
@@ -407,7 +411,7 @@ function tick() {
   window.__blob.position.set(cx, 0.006, cz);
 
   if (!state.face) {
-    tmpTarget.set(cx, 1.0, cz);
+    tmpTarget.set(cx, 0.95, cz);
     const delta = tmpTarget.clone().sub(camTargetPrev);
     camera.position.add(delta);
     controls.target.copy(tmpTarget);
