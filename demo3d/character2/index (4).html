@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<title>مملكة الخيانة — محارب 3D (نموذج جاهز)</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a0d12;color:#efe6d8;
+    font-family:system-ui,-apple-system,"Noto Kufi Arabic","Segoe UI",sans-serif;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  #c{display:block;width:100%;height:100%;touch-action:none}
+  #title{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    text-align:center;pointer-events:none;white-space:nowrap}
+  #title b{display:block;font-size:14px;color:#e9d9b4}
+  #title span{display:block;font-size:11px;color:#9c9285;margin-top:2px}
+  #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;gap:5px;padding:6px;background:rgba(12,16,20,.62);border:1px solid rgba(255,255,255,.1);
+    border-radius:14px;backdrop-filter:blur(8px);max-width:calc(100vw - 16px)}
+  #bar button{flex:1;min-width:56px;padding:9px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.09);
+    background:rgba(255,255,255,.05);color:#d9cdb8;font-size:12px;font-family:inherit;font-weight:600;cursor:pointer}
+  #bar button.on{background:rgba(216,178,92,.9);color:#1b1409;border-color:rgba(216,178,92,1)}
+  #hud{position:fixed;top:calc(46px + env(safe-area-inset-top));left:10px;font-size:10.5px;color:#8e8578;
+    line-height:1.6;pointer-events:none;text-align:left;direction:ltr}
+  #cred{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;
+    font-size:9.5px;color:#6f675d;pointer-events:none;line-height:1.5;padding:0 12px}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;
+    background:#0a0d12;font-size:14px;color:#c9bda9;z-index:6;transition:opacity .6s ease}
+  #load.gone{opacity:0;pointer-events:none}
+  #bar2{width:180px;height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+  #bar2 i{display:block;height:100%;width:0%;background:#d8b25c;transition:width .2s}
+  #vig{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 42%,rgba(0,0,0,.6) 100%)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="title"><b>مملكة الخيانة</b><span>محارب شمالي · نموذج جاهز بحركات حقيقية</span></div>
+<div id="hud"></div>
+<div id="cred">KayKit Character Pack: Adventurers — CC0، بدون شرط ذكر</div>
+<div id="bar">
+  <button id="bIdle" class="on">وقوف</button>
+  <button id="bWalk">مشي</button>
+  <button id="bRun">جري</button>
+  <button id="bTurn">دوران</button>
+  <button id="bFace">الوش</button>
+</div>
+<div id="vig"></div>
+<div id="load"><span id="loadTxt">بيتحمّل النموذج…</span><div id="bar2"><i></i></div></div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const PARAMS = new URLSearchParams(location.search);
+const IDLE_YAW = PARAMS.get('yaw') === 'pi' ? Math.PI : 0;
+const CAM_D = parseFloat(PARAMS.get('d') || '5.6');
+
+
+/* ---------------------------------------------------------------- renderer */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: (window.devicePixelRatio || 1) < 2.5, powerPreference: 'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 80);
+camera.position.set(CAM_D * 0.45, 1.5, CAM_D * 0.9);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 0.4;
+controls.maxDistance = 9;
+controls.maxPolarAngle = Math.PI * 0.52;
+controls.autoRotateSpeed = 1.1;
+controls.update();
+
+/* ---------------------------------------------------------------- environment */
+function envTexture() {
+  const s = new THREE.Scene();
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: {top: {value: new THREE.Color(0x2b3d52)}, mid: {value: new THREE.Color(0x6d5a44)}, bot: {value: new THREE.Color(0x0a0a0c)}},
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bot; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mid, top, pow(h,0.7)) : mix(mid, bot, pow(-h,0.6)); gl_FragColor = vec4(c,1.0); }'
+  });
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(12, 24, 16), mat));
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(s, 0.03);
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = envTexture();
+
+{
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: {top: {value: new THREE.Color(0x1b2b3a)}, mid: {value: new THREE.Color(0x3a2e22)}, bot: {value: new THREE.Color(0x090a0c)}},
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec3 vP; uniform vec3 top; uniform vec3 mid; uniform vec3 bot; void main(){ float h = normalize(vP).y; vec3 c = h > 0.0 ? mix(mid, top, pow(h,0.65)) : mix(mid, bot, pow(-h,0.5)); gl_FragColor = vec4(c,1.0); }'
+  }));
+  scene.add(sky);
+}
+
+scene.add(new THREE.HemisphereLight(0x6f8ba8, 0x1a1209, 0.85));
+const key = new THREE.DirectionalLight(0xffe2c2, 2.7);
+key.position.set(2.6, 3.4, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.near = 0.5;
+key.shadow.camera.far = 12;
+key.shadow.camera.left = -1.6;
+key.shadow.camera.right = 1.6;
+key.shadow.camera.top = 2.4;
+key.shadow.camera.bottom = -0.4;
+key.shadow.bias = -0.0007;
+key.shadow.normalBias = 0.02;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x86b6ff, 2.6);
+rim.position.set(-2.6, 2.2, -2.8);
+scene.add(rim);
+const bounce = new THREE.DirectionalLight(0xff9a52, 0.5);
+bounce.position.set(-1.5, 0.6, 2.5);
+scene.add(bounce);
+
+/* ---------------------------------------------------------------- textures */
+function cnv(s) { const c = document.createElement('canvas'); c.width = c.height = s; return c; }
+function tex(c, rep, srgb) {
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep);
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function stoneTex() {
+  const S = 256, c = cnv(S), g = c.getContext('2d');
+  g.fillStyle = '#2a2a28'; g.fillRect(0, 0, S, S);
+  const n = 4, cell = S / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const v = 52 + Math.random() * 18;
+    g.fillStyle = `rgb(${v | 0},${(v - 2) | 0},${(v - 5) | 0})`;
+    const p = 3 + Math.random() * 3;
+    g.fillRect(i * cell + p, j * cell + p, cell - p * 2, cell - p * 2);
+  }
+  return c;
+}
+function furTex() {
+  const S = 256, c = cnv(S), g = c.getContext('2d');
+  g.fillStyle = '#b9a488'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 3200; i++) {
+    const x = Math.random() * S, y = Math.random() * S, l = 6 + Math.random() * 20;
+    g.strokeStyle = Math.random() > 0.45 ? `rgba(60,44,28,${0.1 + Math.random() * 0.35})` : `rgba(255,244,224,${0.1 + Math.random() * 0.4})`;
+    g.lineWidth = 0.8 + Math.random() * 1.4;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 5, y - l); g.stroke();
+  }
+  return c;
+}
+const TEX = {stone: tex(stoneTex(), 6, true), fur: tex(furTex(), 2, true)};
+
+/* ---------------------------------------------------------------- ground */
+{
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.15, 0.22, 56),
+    new THREE.MeshStandardMaterial({map: TEX.stone, color: 0x8e8b84, roughness: 0.95, metalness: 0.02, envMapIntensity: 0.4}));
+  plat.position.y = -0.11;
+  plat.receiveShadow = true;
+  scene.add(plat);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.02, 0.03, 8, 64),
+    new THREE.MeshStandardMaterial({color: 0x5a6066, roughness: 0.45, metalness: 0.9}));
+  ring.position.y = 0.0;
+  ring.rotation.x = Math.PI / 2;
+  scene.add(ring);
+
+  const S = 128, c = cnv(S), g = c.getContext('2d');
+  const grad = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+  grad.addColorStop(0, 'rgba(0,0,0,0.5)');
+  grad.addColorStop(0.5, 'rgba(0,0,0,0.22)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, S, S);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4),
+    new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  blob.rotation.x = -Math.PI / 2;
+  blob.position.y = 0.006;
+  scene.add(blob);
+  window.__blob = blob;
+
+  [[-2.4, -2.2], [2.4, -2.2], [-3.0, 1.2], [3.0, 1.2]].forEach(([x, z]) => {
+    const g2 = new THREE.Group();
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.9, 8), new THREE.MeshStandardMaterial({color: 0x2a2724, roughness: 0.6, metalness: 0.65}));
+    post.position.y = 0.45; g2.add(post);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.07, 0.12, 10), new THREE.MeshStandardMaterial({color: 0x2a2724, roughness: 0.6, metalness: 0.65}));
+    bowl.position.y = 0.95; g2.add(bowl);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.34, 7),
+      new THREE.MeshBasicMaterial({color: 0xff8a2a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false}));
+    flame.position.y = 1.16; g2.add(flame);
+    const light = new THREE.PointLight(0xff8a3a, 6, 6, 2);
+    light.position.y = 1.15; g2.add(light);
+    g2.position.set(x, 0, z);
+    scene.add(g2);
+  });
+}
+
+/* ---------------------------------------------------------------- character */
+const character = new THREE.Group();
+scene.add(character);
+
+const state = {
+  mode: 'idle', angle: Math.PI * 0.9, turn: false, face: false,
+  blendSpeed: 0
+};
+const SPEED = {idle: 0, walk: 1.15, run: 3.1};
+const RADIUS = 2.0;
+
+const hud = document.getElementById('hud');
+const bIdle = document.getElementById('bIdle');
+const bWalk = document.getElementById('bWalk');
+const bRun = document.getElementById('bRun');
+const bTurn = document.getElementById('bTurn');
+const bFace = document.getElementById('bFace');
+
+let mixer = null, actions = {}, current = null, model = null, modelHeight = 1.78;
+const WALK_YAW = 2.39; /* rad: corrects the walk/run clip's facing so the character faces the camera */
+let frames = 0, fpsAcc = 0, fpsTimer = 0, fps = 0, firstFrame = null;
+const startAt = performance.now();
+const camTargetPrev = new THREE.Vector3().copy(controls.target);
+const tmpTarget = new THREE.Vector3();
+
+function play(name, fade = 0.28) {
+  const next = actions[name];
+  if (!next || next === current) return;
+  next.reset();
+  next.enabled = true;
+  next.setEffectiveTimeScale(1);
+  next.setEffectiveWeight(1);
+  next.play();
+  if (current) current.crossFadeTo(next, fade, false);
+  current = next;
+}
+
+function setMode(m) {
+  state.mode = m;
+  bIdle.classList.toggle('on', m === 'idle');
+  bWalk.classList.toggle('on', m === 'walk');
+  bRun.classList.toggle('on', m === 'run');
+  if (m === 'idle') play('Idle');
+  if (m === 'walk') play('Walking_A');
+  if (m === 'run') play('Running_A');
+  /* the walk/run clips face the model away from the default camera; turn it back */
+  if (model) model.rotation.y = (m === 'idle') ? 0 : WALK_YAW;
+}
+bIdle.onclick = () => setMode('idle');
+bWalk.onclick = () => setMode('walk');
+bRun.onclick = () => setMode('run');
+bTurn.onclick = () => {
+  state.turn = !state.turn;
+  controls.autoRotate = state.turn;
+  bTurn.classList.toggle('on', state.turn);
+};
+bFace.onclick = () => {
+  state.face = !state.face;
+  bFace.classList.toggle('on', state.face);
+  if (!model) return;
+  if (state.face) {
+    state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
+    const head = model.getObjectByName('head');
+    const p = new THREE.Vector3();
+    if (head) head.getWorldPosition(p); else p.set(character.position.x, 1.6, character.position.z);
+    controls.target.copy(p).add(new THREE.Vector3(0, -0.10, 0));
+    camera.position.copy(p).add(new THREE.Vector3(0.62, 0.16, 2.35));
+    controls.update();
+  } else {
+    controls.target.set(character.position.x, 0.95, character.position.z);
+    camera.position.set(character.position.x + CAM_D * 0.45, 1.5, character.position.z + CAM_D * 0.9);
+    controls.update();
+  }
+};
+
+/* ---- fur mantle, built here and hung on the spine bone ---- */
+function addMantle(root) {
+  const spine = root.getObjectByName('spine') || root.getObjectByName('chest');
+  if (!spine) return;
+  root.updateWorldMatrix(true, true);
+  const mantle = new THREE.Group();
+  const q = new THREE.Quaternion();
+  spine.getWorldQuaternion(q);
+  mantle.quaternion.copy(q.invert());
+  const worldTarget = new THREE.Vector3(character.position.x, modelHeight * 0.80, character.position.z);
+  mantle.position.copy(spine.worldToLocal(worldTarget.clone()));
+  mantle.scale.setScalar(1 / (character.scale.x || 1));
+
+  const furMat = new THREE.MeshStandardMaterial({map: TEX.fur, color: 0xb3a087, roughness: 0.98, metalness: 0, envMapIntensity: 0.3});
+  const base = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.05, 8, 22), furMat);
+  base.rotation.x = Math.PI / 2;
+  base.castShadow = true;
+  mantle.add(base);
+
+  const tuftGeo = new THREE.ConeGeometry(0.035, 0.11, 5, 1);
+  const N = 150;
+  const tufts = new THREE.InstancedMesh(tuftGeo, furMat, N);
+  tufts.castShadow = true;
+  const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), e = new THREE.Euler();
+  const col = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    const ring = i < 85 ? 0 : 1;
+    const a = Math.random() * Math.PI * 2;
+    const r = (ring ? 0.235 : 0.195) + Math.random() * 0.035;
+    const y = (ring ? -0.07 : -0.005) + Math.random() * 0.04;
+    e.set(Math.PI * 0.5 + (Math.random() - 0.5) * 0.5 + 0.5, a, (Math.random() - 0.5) * 0.6);
+    qq.setFromEuler(e);
+    const s = 0.85 + Math.random() * 0.5;
+    m.compose(new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r * 0.92), qq, new THREE.Vector3(s, s * (0.9 + Math.random() * 0.6), s));
+    tufts.setMatrixAt(i, m);
+    col.setHSL(0.09, 0.1, 0.46 + Math.random() * 0.2);
+    tufts.setColorAt(i, col);
+  }
+  tufts.instanceMatrix.needsUpdate = true;
+  mantle.add(tufts);
+  spine.add(mantle);
+}
+
+const loader = new GLTFLoader();
+loader.load('Barbarian.glb', (gltf) => {
+  model = gltf.scene;
+  character.add(model);
+  model.updateMatrixWorld(true);
+  let box = new THREE.Box3().setFromObject(model);
+  let size = box.getSize(new THREE.Vector3());
+  const scale = 1.78 / Math.max(0.001, size.y);
+  model.scale.multiplyScalar(scale);
+  model.updateMatrixWorld(true);
+  box = new THREE.Box3().setFromObject(model);
+  model.position.y -= box.min.y;
+  model.updateMatrixWorld(true);
+  box = new THREE.Box3().setFromObject(model);
+  size = box.getSize(new THREE.Vector3());
+  window.__dbg = {rawHeight: +size.y.toFixed(3), scale: +model.scale.x.toFixed(3), minY: +box.min.y.toFixed(3)};
+  modelHeight = size.y;
+
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (o.material && o.material.map) o.material.map.colorSpace = THREE.SRGBColorSpace;
+    }
+  });
+
+
+  mixer = new THREE.AnimationMixer(model);
+  const clips = gltf.animations || [];
+  clips.forEach(c => { actions[c.name] = mixer.clipAction(c); });
+  const want = ['Idle', 'Walking_A', 'Running_A', 'Unarmed_Idle', 'Walking_B'];
+  window.__clips = clips.map(c => c.name);
+  const first = actions['Idle'] || actions['Unarmed_Idle'] || actions[clips[0].name];
+  if (first) { first.play(); current = first; }
+  document.getElementById('load').classList.add('gone');
+}, (ev) => {
+  if (ev.total) {
+    const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+    document.querySelector('#bar2 i').style.width = pct + '%';
+    document.getElementById('loadTxt').textContent = `بيتحمّل النموذج… ${Math.min(100, pct)}%`;
+  }
+}, (err) => {
+  document.getElementById('loadTxt').textContent = 'مش قادر يحمّل النموذج';
+  console.error(err);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+});
+
+/* ---------------------------------------------------------------- loop */
+const clock = new THREE.Clock();
+
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (mixer) mixer.update(dt);
+
+  const spd = SPEED[state.mode] || 0;
+  if (spd > 0) {
+    state.angle += dt * (spd / RADIUS);
+  }
+  const targetRadius = spd > 0 ? RADIUS : 0;
+  const cur = character.position.length();
+  const nextR = cur + (targetRadius - cur) * Math.min(1, dt * 1.2);
+  const cx = Math.sin(state.angle) * nextR;
+  const cz = Math.cos(state.angle) * nextR;
+  character.position.set(cx, 0, cz);
+
+  const walkYaw = Math.atan2(-Math.cos(state.angle), Math.sin(state.angle));
+  const wantYaw = spd > 0 ? walkYaw : IDLE_YAW;
+  let dy = wantYaw - character.rotation.y;
+  while (dy > Math.PI) dy -= Math.PI * 2;
+  while (dy < -Math.PI) dy += Math.PI * 2;
+  character.rotation.y += dy * Math.min(1, dt * (spd > 0 ? 7 : 3));
+
+  window.__blob.position.set(cx, 0.006, cz);
+
+  if (!state.face) {
+    tmpTarget.set(cx, 0.95, cz);
+    const delta = tmpTarget.clone().sub(camTargetPrev);
+    camera.position.add(delta);
+    controls.target.copy(tmpTarget);
+    camTargetPrev.copy(tmpTarget);
+  }
+  controls.update();
+
+  renderer.render(scene, camera);
+  frames++;
+  if (firstFrame === null) firstFrame = performance.now() - startAt;
+  fpsAcc++; fpsTimer += dt;
+  if (fpsTimer >= 0.5) {
+    fps = Math.round(fpsAcc / fpsTimer);
+    fpsAcc = 0; fpsTimer = 0;
+    hud.textContent = `${fps} fps · ${renderer.info.render.triangles.toLocaleString()} tris · ${renderer.info.render.calls} calls`;
+  }
+}
+renderer.setAnimationLoop(tick);
+
+window.__char = {
+  tris: () => renderer.info.render.triangles,
+  calls: () => renderer.info.render.calls,
+  fps: () => fps,
+  mode: () => state.mode,
+  ready: () => !!mixer,
+  clipNames: () => window.__clips || [],
+  pos: () => [character.position.x, character.position.z],
+  firstFrameMs: () => firstFrame,
+  dbg: () => window.__dbg,
+  setMode: (m) => setMode(m),
+  view: (azDeg, dist, ty) => {
+    state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
+    state.face = false; bFace.classList.remove('on');
+    const a = azDeg * Math.PI / 180;
+    const t = new THREE.Vector3(character.position.x, ty, character.position.z);
+    controls.target.copy(t);
+    camera.position.set(t.x + Math.sin(a) * dist, ty + dist * 0.10, t.z + Math.cos(a) * dist);
+    controls.update();
+  },
+  headView: (dist) => {
+    state.turn = false; controls.autoRotate = false; bTurn.classList.remove('on');
+    state.face = false; bFace.classList.remove('on');
+    const head = model && model.getObjectByName('head');
+    const p = new THREE.Vector3();
+    if (head) head.getWorldPosition(p); else p.set(character.position.x, 1.5, character.position.z);
+    controls.target.copy(p).add(new THREE.Vector3(0, -0.08, 0));
+    camera.position.copy(p).add(new THREE.Vector3(0.34 * dist, 0.12 * dist, dist));
+    controls.update();
+  },
+  yaw: (d) => { if (model) model.rotation.y = d * Math.PI / 180; }
+};
+</script>
+</body>
+</html>
