@@ -61,6 +61,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+const PARAMS = new URLSearchParams(location.search);
+const IDLE_YAW = PARAMS.get('yaw') === '0' ? 0 : Math.PI;
+const CAM_D = parseFloat(PARAMS.get('d') || '5.2');
+
+
 /* ---------------------------------------------------------------- renderer */
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({canvas, antialias: (window.devicePixelRatio || 1) < 2.5, powerPreference: 'high-performance'});
@@ -214,10 +219,6 @@ const TEX = {stone: tex(stoneTex(), 6, true), fur: tex(furTex(), 2, true)};
 /* ---------------------------------------------------------------- character */
 const character = new THREE.Group();
 scene.add(character);
-
-const PARAMS = new URLSearchParams(location.search);
-const IDLE_YAW = PARAMS.get('yaw') === '0' ? 0 : Math.PI;
-const CAM_D = parseFloat(PARAMS.get('d') || '5.2');
 
 const state = {
   mode: 'idle', angle: Math.PI * 0.9, turn: false, face: false,
