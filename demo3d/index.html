@@ -54,7 +54,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.38;
+renderer.toneMappingExposure = 1.45;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -260,7 +260,7 @@ scene.add(embers);
 
 // ---------------------------------------------------------------- character (procedural low-poly)
 const MAT = {
-  cloth: new THREE.MeshStandardMaterial({color: 0x3d6663, roughness: 0.92, flatShading: true}),
+  cloth: new THREE.MeshStandardMaterial({color: 0x4a7570, roughness: 0.92, flatShading: true}),
   cloth2: new THREE.MeshStandardMaterial({color: 0x9c6a30, roughness: 0.9, flatShading: true}),
   skin: new THREE.MeshStandardMaterial({color: 0xc99a6d, roughness: 0.85, flatShading: true}),
   dark: new THREE.MeshStandardMaterial({color: 0x161b1e, roughness: 0.9, flatShading: true}),
@@ -377,6 +377,17 @@ const rig = {};
 character.position.set(0, 0, 2.5);
 character.rotation.y = 0;
 scene.add(character);
+
+// warm lantern glow that travels with the hero (no shadow: cheap)
+const lantern = new THREE.PointLight(0xffb066, 5.5, 8, 2);
+lantern.position.set(0.34, 1.2, -0.2);
+character.add(lantern);
+const lanternMesh = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(0.075, 0),
+  new THREE.MeshBasicMaterial({color: 0xffcf8a})
+);
+lanternMesh.position.copy(lantern.position);
+character.add(lanternMesh);
 
 // ---------------------------------------------------------------- input
 const state = {
