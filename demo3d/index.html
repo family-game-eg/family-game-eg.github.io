@@ -85,7 +85,7 @@ scene.add(moon);
 scene.add(moon.target);
 
 // camera-side fill so the hero's visible side always reads
-const fill = new THREE.PointLight(0xffe6c8, 2.6, 16, 2);
+const fill = new THREE.PointLight(0xffe6c8, 3.4, 16, 2);
 fill.position.set(0, 0.6, 0);
 camera.add(fill);
 scene.add(camera);
@@ -392,8 +392,8 @@ character.rotation.y = 0;
 scene.add(character);
 
 // warm lantern glow that travels with the hero (no shadow: cheap)
-const lantern = new THREE.PointLight(0xffb066, 4.2, 7.5, 2);
-lantern.position.set(-0.46, 0.86, -0.1);
+const lantern = new THREE.PointLight(0xffb066, 2.2, 6, 2);
+lantern.position.set(-0.62, 0.92, -0.12);
 character.add(lantern);
 const lanternMesh = new THREE.Mesh(
   new THREE.BoxGeometry(0.1, 0.14, 0.1),
@@ -402,7 +402,7 @@ const lanternMesh = new THREE.Mesh(
 lanternMesh.position.copy(lantern.position);
 character.add(lanternMesh);
 const lanternCap = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.03, 0.13), MAT.iron || MAT.dark);
-lanternCap.position.set(-0.46, 0.95, -0.1);
+lanternCap.position.set(-0.62, 1.0, -0.12);
 character.add(lanternCap);
 
 // ---------------------------------------------------------------- input
