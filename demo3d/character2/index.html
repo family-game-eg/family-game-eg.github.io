@@ -329,15 +329,19 @@ function addMantle(root) {
 const loader = new GLTFLoader();
 loader.load('Barbarian.glb', (gltf) => {
   model = gltf.scene;
-  const box = new THREE.Box3().setFromObject(model);
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const scale = 1.78 / size.y;
-  model.scale.setScalar(scale);
-  const box2 = new THREE.Box3().setFromObject(model);
-  model.position.y -= box2.min.y;
   character.add(model);
-  character.scale.setScalar(1);
+  model.updateMatrixWorld(true);
+  const headBone = model.getObjectByName('head');
+  const footBone = model.getObjectByName('foot.l') || model.getObjectByName('toe.l') || model.getObjectByName('root');
+  const hp = new THREE.Vector3(), fp = new THREE.Vector3();
+  if (headBone) headBone.getWorldPosition(hp);
+  if (footBone) footBone.getWorldPosition(fp);
+  const span = Math.max(0.2, hp.y - fp.y);
+  const scale = 1.60 / span;
+  model.scale.setScalar(scale);
+  model.updateMatrixWorld(true);
+  if (footBone) footBone.getWorldPosition(fp);
+  model.position.y -= (fp.y - 0.055);
   modelHeight = 1.78;
 
   model.traverse((o) => {
@@ -360,9 +364,9 @@ loader.load('Barbarian.glb', (gltf) => {
   document.getElementById('load').classList.add('gone');
 }, (ev) => {
   if (ev.total) {
-    const pct = Math.round((ev.loaded / ev.total) * 100);
+    const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
     document.querySelector('#bar2 i').style.width = pct + '%';
-    document.getElementById('loadTxt').textContent = `بيتحمّل النموذج… ${pct}%`;
+    document.getElementById('loadTxt').textContent = `بيتحمّل النموذج… ${Math.min(100, pct)}%`;
   }
 }, (err) => {
   document.getElementById('loadTxt').textContent = 'مش قادر يحمّل النموذج';
