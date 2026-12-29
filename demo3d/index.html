@@ -260,7 +260,7 @@ scene.add(embers);
 
 // ---------------------------------------------------------------- character (procedural low-poly)
 const MAT = {
-  cloth: new THREE.MeshStandardMaterial({color: 0x4a7570, roughness: 0.92, flatShading: true}),
+  cloth: new THREE.MeshStandardMaterial({color: 0x406b66, roughness: 0.92, flatShading: true}),
   cloth2: new THREE.MeshStandardMaterial({color: 0x9c6a30, roughness: 0.9, flatShading: true}),
   skin: new THREE.MeshStandardMaterial({color: 0xc99a6d, roughness: 0.85, flatShading: true}),
   dark: new THREE.MeshStandardMaterial({color: 0x161b1e, roughness: 0.9, flatShading: true}),
@@ -304,13 +304,20 @@ const rig = {};
   skull.scale.set(1, 1.1, 1);
   skull.castShadow = true;
   head.add(skull);
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.235, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.62), MAT.cloth);
+  const hoodMat = new THREE.MeshStandardMaterial({color: 0x2b4a48, roughness: 0.95, flatShading: true});
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.235, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.62), hoodMat);
   hood.position.y = 0.03;
   hood.castShadow = true;
   head.add(hood);
   const scarf = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.2, 0.14, 6), MAT.cloth2);
   scarf.position.y = -0.16;
   head.add(scarf);
+  // eyes: two small dark blocks so the face reads at a glance
+  [-0.062, 0.062].forEach((x) => {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.026, 0.02), MAT.dark);
+    eye.position.set(x, 0.02, -0.155);
+    head.add(eye);
+  });
 
   // cape
   const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.0, 1, 2), new THREE.MeshStandardMaterial({
@@ -379,15 +386,18 @@ character.rotation.y = 0;
 scene.add(character);
 
 // warm lantern glow that travels with the hero (no shadow: cheap)
-const lantern = new THREE.PointLight(0xffb066, 5.5, 8, 2);
-lantern.position.set(0.34, 1.2, -0.2);
+const lantern = new THREE.PointLight(0xffb066, 3.4, 7, 2);
+lantern.position.set(-0.46, 0.86, -0.1);
 character.add(lantern);
 const lanternMesh = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.075, 0),
+  new THREE.BoxGeometry(0.1, 0.14, 0.1),
   new THREE.MeshBasicMaterial({color: 0xffcf8a})
 );
 lanternMesh.position.copy(lantern.position);
 character.add(lanternMesh);
+const lanternCap = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.03, 0.13), MAT.iron || MAT.dark);
+lanternCap.position.set(-0.46, 0.95, -0.1);
+character.add(lanternCap);
 
 // ---------------------------------------------------------------- input
 const state = {
