@@ -66,12 +66,12 @@ import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 
 /* ------------------------------------------------------------------ cast list */
 const CAST = [
-  {id:'hero', file:'Barbarian.glb', name:'البطل', line:'محارب من الشمال، شدرته المستديرة على ضهره وفأس في إيده. رجع من الحرب ومفيش حاجة زي ما سابها.', x:-0.62, z:0.80, y:0.00, s:1.00, tint:0xffffff},
-  {id:'girl', file:'Mage.glb', name:'البنت', line:'البنت، بتشبه أمها في الهدوء، وبتحلم بحاجة أكبر من القرية.', x:0.00, z:0.85, y:0.00, s:0.58, tint:0xffe0c0},
-  {id:'wife', file:'Rogue.glb', name:'الزوجة', line:'ست من الشمال، مش مقاتلة. شايلة البيت والصبر، وعارفة أكتر مما بتقول.', x:0.62, z:0.80, y:0.00, s:0.98, tint:0xffd0b4},
-  {id:'volva', file:'Mage.glb', name:'فولفا', line:'العرّافة العمياء. بتشوف اللي جاي في النار والميه، ومش بتقول كل اللي بتشوفه.', x:-0.95, z:-0.10, y:0.34, s:1.00, tint:0xb9c6d8},
-  {id:'son', file:'Rogue_Hooded.glb', name:'الابن', line:'الابن، لسه بيتعلم حمل السيف، وبيسمع كلام أبوه أكتر من اللازم.', x:0.00, z:-0.10, y:0.34, s:0.72, tint:0xd8c39c},
-  {id:'olaf', file:'Knight.glb', name:'أولاف', line:'أولاف ذو اللحية السوداء: الجار الطامع. دروع تقيلة وطمع أكبر، عايز عرش مش من حقه.', x:0.95, z:-0.10, y:0.34, s:1.06, tint:0x9aa0a8}
+  {id:'hero', file:'Barbarian.glb', name:'البطل', line:'محارب من الشمال، شدرته المستديرة على ضهره وفأس في إيده. رجع من الحرب ومفيش حاجة زي ما سابها.', x:-0.72, z:0.85, y:0.00, s:1.00, tint:0xffffff},
+  {id:'girl', file:'Mage.glb', name:'البنت', line:'البنت، بتشبه أمها في الهدوء، وبتحلم بحاجة أكبر من القرية.', x:0.00, z:0.90, y:0.00, s:0.58, tint:0xffe0c0},
+  {id:'wife', file:'Rogue.glb', name:'الزوجة', line:'ست من الشمال، مش مقاتلة. شايلة البيت والصبر، وعارفة أكتر مما بتقول.', x:0.72, z:0.85, y:0.00, s:0.98, tint:0xffd0b4},
+  {id:'volva', file:'Mage.glb', name:'فولفا', line:'العرّافة العمياء. بتشوف اللي جاي في النار والميه، ومش بتقول كل اللي بتشوفه.', x:-0.72, z:-0.15, y:0.34, s:1.00, tint:0xb9c6d8},
+  {id:'son', file:'Rogue_Hooded.glb', name:'الابن', line:'الابن، لسه بيتعلم حمل السيف، وبيسمع كلام أبوه أكتر من اللازم.', x:0.00, z:-0.15, y:0.34, s:0.72, tint:0xd8c39c},
+  {id:'olaf', file:'Knight.glb', name:'أولاف', line:'أولاف ذو اللحية السوداء: الجار الطامع. دروع تقيلة وطمع أكبر، عايز عرش مش من حقه.', x:0.72, z:-0.15, y:0.34, s:1.06, tint:0x9aa0a8}
 ];
 
 /* ------------------------------------------------------------------ renderer */
@@ -307,7 +307,7 @@ Promise.all(files.map(f => new Promise((res, rej) => {
   const centre = all.getCenter(new THREE.Vector3());
   const vFov = camera.fov * Math.PI / 180;
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-  const castW = 2.85, castH = 2.15;
+  const castW = 2.55, castH = 2.25;
   const d = Math.max((castW / 2) / Math.tan(hFov / 2), (castH / 2) / Math.tan(vFov / 2)) * 1.02;
   HOME.pos.set(centre.x, centre.y + d * 0.06, centre.z + d);
   HOME.tgt.set(centre.x, centre.y - 0.10, centre.z);
