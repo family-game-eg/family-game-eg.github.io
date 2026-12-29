@@ -62,8 +62,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const PARAMS = new URLSearchParams(location.search);
-const IDLE_YAW = PARAMS.get('yaw') === '0' ? 0 : Math.PI;
-const CAM_D = parseFloat(PARAMS.get('d') || '5.2');
+const IDLE_YAW = PARAMS.get('yaw') === 'pi' ? Math.PI : 0;
+const CAM_D = parseFloat(PARAMS.get('d') || '5.6');
 
 
 /* ---------------------------------------------------------------- renderer */
@@ -357,7 +357,6 @@ loader.load('Barbarian.glb', (gltf) => {
     }
   });
 
-  addMantle(model);
 
   mixer = new THREE.AnimationMixer(model);
   const clips = gltf.animations || [];
