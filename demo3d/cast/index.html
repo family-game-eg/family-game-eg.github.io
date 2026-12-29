@@ -66,12 +66,12 @@ import { clone as skeletonClone } from 'three/addons/utils/SkeletonUtils.js';
 
 /* ------------------------------------------------------------------ cast list */
 const CAST = [
-  {id:'hero', file:'Barbarian.glb', name:'البطل', line:'محارب من الشمال، شدرته المستديرة على ضهره وفأس في إيده. رجع من الحرب ومفيش حاجة زي ما سابها.', x:-0.58, z:1.25, y:0.00, s:1.00, tint:0xffffff},
-  {id:'wife', file:'Rogue.glb', name:'الزوجة', line:'ست من الشمال، مش مقاتلة. شايلة البيت والصبر، وعارفة أكتر مما بتقول.', x:0.58, z:1.25, y:0.00, s:0.98, tint:0xffd0b4},
-  {id:'volva', file:'Mage.glb', name:'فولفا', line:'العرّافة العمياء. بتشوف اللي جاي في النار والميه، ومش بتقول كل اللي بتشوفه.', x:-0.58, z:-0.25, y:0.55, s:1.00, tint:0xb9c6d8},
-  {id:'olaf', file:'Knight.glb', name:'أولاف', line:'أولاف ذو اللحية السوداء: الجار الطامع. دروع تقيلة وطمع أكبر، عايز عرش مش من حقه.', x:0.58, z:-0.25, y:0.55, s:1.06, tint:0x9aa0a8},
-  {id:'son', file:'Rogue_Hooded.glb', name:'الابن', line:'الابن، لسه بيتعلم حمل السيف، وبيسمع كلام أبوه أكتر من اللازم.', x:-0.58, z:-1.75, y:1.10, s:0.62, tint:0xd8c39c},
-  {id:'girl', file:'Mage.glb', name:'البنت', line:'البنت، بتشبه أمها في الهدوء، وبتحلم بحاجة أكبر من القرية.', x:0.58, z:-1.75, y:1.10, s:0.58, tint:0xffe0c0}
+  {id:'hero', file:'Barbarian.glb', name:'البطل', line:'محارب من الشمال، شدرته المستديرة على ضهره وفأس في إيده. رجع من الحرب ومفيش حاجة زي ما سابها.', x:-0.62, z:0.80, y:0.00, s:1.00, tint:0xffffff},
+  {id:'son', file:'Rogue_Hooded.glb', name:'الابن', line:'الابن، لسه بيتعلم حمل السيف، وبيسمع كلام أبوه أكتر من اللازم.', x:0.00, z:0.80, y:0.00, s:0.62, tint:0xd8c39c},
+  {id:'wife', file:'Rogue.glb', name:'الزوجة', line:'ست من الشمال، مش مقاتلة. شايلة البيت والصبر، وعارفة أكتر مما بتقول.', x:0.62, z:0.80, y:0.00, s:0.98, tint:0xffd0b4},
+  {id:'volva', file:'Mage.glb', name:'فولفا', line:'العرّافة العمياء. بتشوف اللي جاي في النار والميه، ومش بتقول كل اللي بتشوفه.', x:-0.62, z:-0.30, y:0.50, s:1.00, tint:0xb9c6d8},
+  {id:'girl', file:'Mage.glb', name:'البنت', line:'البنت، بتشبه أمها في الهدوء، وبتحلم بحاجة أكبر من القرية.', x:0.00, z:-0.30, y:0.50, s:0.58, tint:0xffe0c0},
+  {id:'olaf', file:'Knight.glb', name:'أولاف', line:'أولاف ذو اللحية السوداء: الجار الطامع. دروع تقيلة وطمع أكبر، عايز عرش مش من حقه.', x:0.62, z:-0.30, y:0.50, s:1.06, tint:0x9aa0a8}
 ];
 
 /* ------------------------------------------------------------------ renderer */
@@ -296,7 +296,8 @@ Promise.all(files.map(f => new Promise((res, rej) => {
     if (spec.id === 'son' || spec.id === 'girl') mixer.timeScale = 1.2;
 
     const headY = spec.y + targetH + 0.12;
-    chars.push({...spec, group, root, mixer, tag: makeTag(spec.name), headY, radius: 0.55 * spec.s});
+    const tagY = spec.y > 0.2 ? headY : (spec.y + 0.04);
+    chars.push({...spec, group, root, mixer, tag: makeTag(spec.name), headY, tagY, tagDrop: spec.y > 0.2 ? 0 : 16, radius: 0.55 * spec.s});
   });
   onAllLoaded();
 
@@ -304,12 +305,12 @@ Promise.all(files.map(f => new Promise((res, rej) => {
   const all = new THREE.Box3();
   chars.forEach(c => all.expandByObject(c.group));
   const centre = all.getCenter(new THREE.Vector3());
-  const size = all.getSize(new THREE.Vector3());
   const vFov = camera.fov * Math.PI / 180;
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
-  const d = Math.max((size.x / 2) / Math.tan(hFov / 2), (size.y / 2) / Math.tan(vFov / 2)) * 1.07;
-  HOME.pos.set(centre.x, centre.y + d * 0.10, centre.z + d);
-  HOME.tgt.set(centre.x, centre.y - size.y * 0.04, centre.z);
+  const castW = 2.30, castH = 2.45;
+  const d = Math.max((castW / 2) / Math.tan(hFov / 2), (castH / 2) / Math.tan(vFov / 2)) * 1.02;
+  HOME.pos.set(centre.x, centre.y + d * 0.06, centre.z + d);
+  HOME.tgt.set(centre.x, centre.y - 0.10, centre.z);
   camera.position.copy(HOME.pos);
   camTgt.copy(HOME.tgt);
   camGoal.copy(HOME.pos);
@@ -405,7 +406,7 @@ function tick() {
   /* name tags follow heads, nudged apart so they never collide */
   const placed = [];
   for (const c of chars) {
-    v3.set(c.group.position.x, c.headY, c.group.position.z).project(camera);
+    v3.set(c.group.position.x, c.tagY, c.group.position.z).project(camera);
     c._sx = (v3.x * 0.5 + 0.5) * window.innerWidth;
     c._sy = (-v3.y * 0.5 + 0.5) * window.innerHeight;
     c._vis = v3.z < 1;
@@ -418,7 +419,7 @@ function tick() {
       if (Math.abs(p.x - c._sx) < 78 && Math.abs(p.y - y) < 18) y = p.y + 18;
     }
     c.tag.style.left = c._sx + 'px';
-    c.tag.style.top = y + 'px';
+    c.tag.style.top = (y + c.tagDrop) + 'px';
     c.tag.style.display = c._vis ? 'block' : 'none';
     c.tag.style.opacity = c._op;
     placed.push({x: c._sx, y});
