@@ -279,7 +279,7 @@ bFace.onclick = () => {
     const p = new THREE.Vector3();
     if (head) head.getWorldPosition(p); else p.set(character.position.x, 1.6, character.position.z);
     controls.target.copy(p).add(new THREE.Vector3(0, -0.02, 0));
-    camera.position.copy(p).add(new THREE.Vector3(0.34, 0.06, 0.66));
+    camera.position.copy(p).add(new THREE.Vector3(0.42, 0.06, 1.15));
     controls.update();
   } else {
     controls.target.set(character.position.x, 0.95, character.position.z);
