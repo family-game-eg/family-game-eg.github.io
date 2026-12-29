@@ -85,9 +85,11 @@ scene.add(moon);
 scene.add(moon.target);
 
 // camera-side fill so the hero's visible side always reads
-const fill = new THREE.PointLight(0xffe6c8, 26, 24, 2);
-fill.position.set(0, 0.6, 0);
+const fill = new THREE.DirectionalLight(0xffe6c8, 1.15);
+fill.position.set(0.35, 0.9, 1);
+fill.target.position.set(0, 0, -1);
 camera.add(fill);
+camera.add(fill.target);
 scene.add(camera);
 
 const bounce = new THREE.DirectionalLight(0xff9c58, 0.55);
