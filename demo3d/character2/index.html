@@ -331,18 +331,18 @@ loader.load('Barbarian.glb', (gltf) => {
   model = gltf.scene;
   character.add(model);
   model.updateMatrixWorld(true);
-  const headBone = model.getObjectByName('head');
-  const footBone = model.getObjectByName('foot.l') || model.getObjectByName('toe.l') || model.getObjectByName('root');
-  const hp = new THREE.Vector3(), fp = new THREE.Vector3();
-  if (headBone) headBone.getWorldPosition(hp);
-  if (footBone) footBone.getWorldPosition(fp);
-  const span = Math.max(0.2, hp.y - fp.y);
-  const scale = 1.60 / span;
-  model.scale.setScalar(scale);
+  let box = new THREE.Box3().setFromObject(model);
+  let size = box.getSize(new THREE.Vector3());
+  const scale = 1.78 / Math.max(0.001, size.y);
+  model.scale.multiplyScalar(scale);
   model.updateMatrixWorld(true);
-  if (footBone) footBone.getWorldPosition(fp);
-  model.position.y -= (fp.y - 0.055);
-  modelHeight = 1.78;
+  box = new THREE.Box3().setFromObject(model);
+  model.position.y -= box.min.y;
+  model.updateMatrixWorld(true);
+  box = new THREE.Box3().setFromObject(model);
+  size = box.getSize(new THREE.Vector3());
+  window.__dbg = {rawHeight: +size.y.toFixed(3), scale: +model.scale.x.toFixed(3), minY: +box.min.y.toFixed(3)};
+  modelHeight = size.y;
 
   model.traverse((o) => {
     if (o.isMesh) {
@@ -436,6 +436,7 @@ window.__char = {
   clipNames: () => window.__clips || [],
   pos: () => [character.position.x, character.position.z],
   firstFrameMs: () => firstFrame,
+  dbg: () => window.__dbg,
   setMode: (m) => setMode(m)
 };
 </script>
