@@ -123,9 +123,9 @@ scene.environmentIntensity = 0.85;
 }
 
 /* ------------------------------------------------------------------ lights */
-scene.add(new THREE.HemisphereLight(0x5b7796, 0x1a1209, 0.55));
+scene.add(new THREE.HemisphereLight(0x6f8ba8, 0x1a1209, 0.8));
 
-const key = new THREE.DirectionalLight(0xffd7a8, 3.1);
+const key = new THREE.DirectionalLight(0xffe2c2, 2.6);
 key.position.set(2.6, 3.4, 2.4);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -262,7 +262,7 @@ TEX.furBump = TEX.fur.clone(); TEX.furBump.colorSpace = THREE.NoColorSpace;
 
 /* ------------------------------------------------------------------ materials */
 const M = {
-  skin: new THREE.MeshStandardMaterial({map: TEX.skin, color: 0xd9a883, roughness: 0.62, metalness: 0.02, envMapIntensity: 0.5}),
+  skin: new THREE.MeshStandardMaterial({map: TEX.skin, color: 0xbb9075, roughness: 0.66, metalness: 0.02, envMapIntensity: 0.4}),
   leather: new THREE.MeshStandardMaterial({map: TEX.leather, bumpMap: TEX.leatherBump, bumpScale: 0.006, color: 0x8a6a4c, roughness: 0.72, metalness: 0.06, envMapIntensity: 0.7}),
   leatherDark: new THREE.MeshStandardMaterial({map: TEX.leather, color: 0x4d3623, roughness: 0.78, metalness: 0.05, envMapIntensity: 0.6}),
   iron: new THREE.MeshStandardMaterial({color: 0x9aa2a8, roughness: 0.32, metalness: 0.96, envMapIntensity: 1.25}),
@@ -370,6 +370,7 @@ addMesh(neck, taper(0.052, 0.048, 0.09), M.skin, [0, 0.005, 0]);
   addMesh(H, new THREE.SphereGeometry(0.072, 20, 16), M.skin, [0, -0.045, -0.028], null, [1.0, 0.85, 0.95]);
   // cheekbones
   addMesh(H, new THREE.SphereGeometry(0.030, 12, 10), M.skin, [-0.052, -0.012, -0.062], null, [1, 0.8, 0.8]);
+  addMesh(H, new THREE.SphereGeometry(0.030, 12, 10), M.skin, [0, -0.068, -0.078], null, [1.25, 0.85, 0.8]);
   addMesh(H, new THREE.SphereGeometry(0.030, 12, 10), M.skin, [0.052, -0.012, -0.062], null, [1, 0.8, 0.8]);
   // brow ridge
   const brow = addMesh(H, new THREE.SphereGeometry(0.048, 14, 10), M.skin, [0, 0.055, -0.058], null, [1.05, 0.4, 0.62]);
@@ -401,9 +402,9 @@ addMesh(neck, taper(0.052, 0.048, 0.09), M.skin, [0, 0.005, 0]);
     glint.position.set(-0.004, 0.005, -0.0165);
     eye.add(glint);
     // eyelid
-    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.0185, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), M.skin);
-    lid.position.set(0, 0.004, 0);
-    lid.rotation.x = -0.25;
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.0176, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), M.skin);
+    lid.position.set(0, 0.006, 0);
+    lid.rotation.x = -0.32;
     eye.add(lid);
     // eyebrow
     const eb = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.009, 0.012), M.hairDark);
@@ -419,8 +420,8 @@ addMesh(neck, taper(0.052, 0.048, 0.09), M.skin, [0, 0.005, 0]);
   addMesh(H, new THREE.SphereGeometry(0.028, 12, 8), M.hair, [0, -0.044, -0.096], [0, 0, 0], [1.35, 0.42, 0.6]);
 
   // beard: shell around jaw
-  const beard = addMesh(H, new THREE.SphereGeometry(0.098, 24, 16, 0, Math.PI * 2, Math.PI * 0.60, Math.PI * 0.40), M.hair,
-    [0, -0.004, -0.008], null, [1.0, 1.12, 1.0]);
+  const beard = addMesh(H, new THREE.SphereGeometry(0.102, 24, 16, 0, Math.PI * 2, Math.PI * 0.58, Math.PI * 0.42), M.hairDark,
+    [0, -0.006, -0.012], null, [1.0, 1.18, 1.02]);
   beard.material = M.hair;
   // braided beard tips
   for (let i = -1; i <= 1; i++) {
