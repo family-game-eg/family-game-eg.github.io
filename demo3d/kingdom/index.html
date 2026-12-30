@@ -304,10 +304,10 @@ const woodNormal = normalFrom(woodCanvas, 2.2); woodNormal.repeat.set(1, 1);
 /* wet stone / cobble for the ground */
 const stoneCanvas = cv(256, (g, s) => {
   g.fillStyle = '#2a2f35'; g.fillRect(0, 0, s, s);
-  for (let i = 0; i < 260; i++) {
-    const x = rnd(0, s), y = rnd(0, s), r = rnd(3, 12);
-    const v = 30 + Math.floor(rnd(0, 26));
-    g.fillStyle = `rgba(${v},${v + 4},${v + 8},${rnd(0.25, 0.7)})`;
+  for (let i = 0; i < 150; i++) {
+    const x = rnd(0, s), y = rnd(0, s), r = rnd(5, 16);
+    const v = 30 + Math.floor(rnd(0, 20));
+    g.fillStyle = `rgba(${v},${v + 4},${v + 8},${rnd(0.16, 0.4)})`;
     g.beginPath(); g.ellipse(x, y, r, r * rnd(0.6, 1.1), rnd(0, 3), 0, 7); g.fill();
   }
   for (let i = 0; i < 90; i++) {
@@ -316,16 +316,16 @@ const stoneCanvas = cv(256, (g, s) => {
     g.beginPath(); g.moveTo(rnd(0, s), rnd(0, s)); g.lineTo(rnd(0, s), rnd(0, s)); g.stroke();
   }
   /* patchy snow */
-  for (let i = 0; i < 70; i++) {
-    const x = rnd(0, s), y = rnd(0, s), r = rnd(4, 16);
+  for (let i = 0; i < 26; i++) {
+    const x = rnd(0, s), y = rnd(0, s), r = rnd(10, 34);
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(206,216,226,.42)');
+    gr.addColorStop(0, 'rgba(206,216,226,.26)');
     gr.addColorStop(1, 'rgba(206,216,226,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
   }
 });
-const stoneMap = tex(stoneCanvas, 14, 14);
-const stoneNormal = normalFrom(stoneCanvas, 1.5); stoneNormal.repeat.set(14, 14);
+const stoneMap = tex(stoneCanvas, 8, 8);
+const stoneNormal = normalFrom(stoneCanvas, 1.1); stoneNormal.repeat.set(8, 8);
 
 /* snow / ash ground overlay */
 const snowCanvas = cv(128, (g, s) => {
@@ -1125,9 +1125,9 @@ function update(dt) {
   }
   camPos.lerp(want, 1 - Math.pow(0.05, dt));
   camLook.lerp(tmpV.set(
-    heroRig.position.x + Math.sin(heroYaw) * vel * 0.18,
-    1.25 + Math.sin(stridePhase * 2) * 0.012 * walkW,
-    heroRig.position.z + Math.cos(heroYaw) * vel * 0.18
+    heroRig.position.x + Math.sin(heroYaw) * (0.35 + vel * 0.2),
+    1.45 + Math.sin(stridePhase * 2) * 0.012 * walkW,
+    heroRig.position.z + Math.cos(heroYaw) * (0.35 + vel * 0.2)
   ), 1 - Math.pow(0.012, dt));
   if (intro) {
     if (!introFrozen) introT += dt;
@@ -1607,21 +1607,21 @@ function buildRaid() {
   /* shingle / wet sand */
   const sandCanvas = cv(256, (g, s) => {
     g.fillStyle = '#2c3138'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 900; i++) {
-      const v = 34 + Math.floor(rnd(0, 34));
-      g.fillStyle = `rgba(${v},${v + 4},${v + 9},${rnd(0.18, 0.6)})`;
-      g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(1.2, 3.6), rnd(1, 2.6), rnd(0, 3), 0, 7); g.fill();
+    for (let i = 0; i < 260; i++) {
+      const v = 34 + Math.floor(rnd(0, 26));
+      g.fillStyle = `rgba(${v},${v + 4},${v + 9},${rnd(0.12, 0.32)})`;
+      g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(3, 9), rnd(2.4, 6), rnd(0, 3), 0, 7); g.fill();
     }
-    for (let i = 0; i < 40; i++) {
-      const x = rnd(0, s), y = rnd(0, s), r = rnd(6, 20);
+    for (let i = 0; i < 18; i++) {
+      const x = rnd(0, s), y = rnd(0, s), r = rnd(18, 46);
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, 'rgba(190,203,216,.30)');
+      gr.addColorStop(0, 'rgba(190,203,216,.16)');
       gr.addColorStop(1, 'rgba(190,203,216,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     }
   });
-  const sandMap = tex(sandCanvas, 18, 18);
-  const sandNormal = normalFrom(sandCanvas, 1.2); sandNormal.repeat.set(18, 18);
+  const sandMap = tex(sandCanvas, 7, 7);
+  const sandNormal = normalFrom(sandCanvas, 0.9); sandNormal.repeat.set(7, 7);
 
   const groundR = new THREE.Mesh(new THREE.PlaneGeometry(112, 74), new THREE.MeshStandardMaterial({
     map: sandMap, normalMap: sandNormal, normalScale: new THREE.Vector2(0.6, 0.6),
@@ -1939,11 +1939,11 @@ function buildActors() {
 
   /* two of the crew, waiting by the boat */
   if (A.rogue) {
-    const c1 = spawnChar(A.rogue, { x: RX - 11.0, z: -11.6, ry: 0.4, h: 1.72, tint: 0x9fb0c2 });
+    const c1 = spawnChar(A.rogue, { x: RX - 11.6, z: -12.1, ry: 0.4, h: 1.72, tint: 0x9fb0c2 });
     raid.crew.push({ ...c1, role: 'traitor', t: 0 });
   }
   if (A.rogue) {
-    const c2 = spawnChar(A.rogue, { x: RX - 12.4, z: -11.9, ry: 0.8, h: 1.68, tint: 0x77828f });
+    const c2 = spawnChar(A.rogue, { x: RX - 12.9, z: -12.4, ry: 0.8, h: 1.68, tint: 0x77828f });
     raid.crew.push({ ...c2, role: 'rower', t: 0 });
   }
 
@@ -2010,7 +2010,7 @@ function enterRaid() {
   heroRig.position.set(RX - 10.6, 0, -8.4);
   heroYaw = Math.PI / 2;
   camYaw = -Math.PI / 2;
-  camPitch = 0.31; camDist = 7.6;
+  camPitch = 0.36; camDist = 8.2;
   raid.on = true;
   raid.intro = true; raid.introT = 0;
   hero.hp = hero.maxHp;
@@ -2361,13 +2361,13 @@ function raidTick(dt, t) {
   /* the camera does two set-pieces: the arrival and the last shot */
   if (raid.intro) {
     raid.introT += dt;
-    const p = Math.min(1, raid.introT / 3.2);
+    const p = Math.min(1, raid.introT / 4.6);
     const e = ease(p);
-    const from = new THREE.Vector3(RX - 24, 7.2, -16.5);
-    const to = new THREE.Vector3(RX - 17.9, 4.0, -8.6);
+    const from = new THREE.Vector3(RX - 27, 9.0, -19.0);
+    const to = new THREE.Vector3(RX - 16.8, 5.2, -10.6);
     camera.position.lerpVectors(from, to, e);
-    const look = new THREE.Vector3(RX - 1.5, 1.5, -3.0);
-    const look0 = new THREE.Vector3(RX - 8.0, 1.6, -6.0);
+    const look = new THREE.Vector3(RX + 1.4, 1.05, -3.2);
+    const look0 = new THREE.Vector3(RX - 7.0, 2.6, -8.4);
     camera.lookAt(look0.lerp(look, e));
     if (p >= 1) raid.intro = false;
   } else if (raid.cine) {
