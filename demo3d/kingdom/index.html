@@ -652,6 +652,24 @@ const flameTex = new THREE.CanvasTexture(cv(64, (g, s) => {
   g.fillStyle = gr; g.fillRect(0, 0, s, s);
 }));
 const flames = [];
+/* a sharper tongue for the hut fires: hot core, orange body, tapering tip */
+const flameSharp = new THREE.CanvasTexture(cv(128, (g, s) => {
+  g.globalCompositeOperation = 'lighter';
+  g.filter = 'blur(1.2px)';
+  const tongue = (cx, w0, top, lean, stops) => {
+    g.beginPath();
+    g.moveTo(cx - w0, s);
+    g.quadraticCurveTo(cx - w0 * 0.95, s * 0.42, cx + lean, top);
+    g.quadraticCurveTo(cx + w0 * 0.95, s * 0.42, cx + w0, s);
+    g.closePath();
+    const gr = g.createLinearGradient(0, s, 0, top);
+    for (const st of stops) gr.addColorStop(st[0], st[1]);
+    g.fillStyle = gr; g.fill();
+  };
+  tongue(s * 0.5, s * 0.36, s * 0.06, s * 0.07, [[0, 'rgba(255,84,6,.98)'], [0.4, 'rgba(255,140,24,.95)'], [0.8, 'rgba(255,196,70,.6)'], [1, 'rgba(255,220,120,0)']]);
+  tongue(s * 0.5, s * 0.15, s * 0.42, -s * 0.04, [[0, 'rgba(255,140,30,.75)'], [0.55, 'rgba(255,205,110,.6)'], [1, 'rgba(255,235,180,0)']]);
+  g.filter = 'none';
+}));
 for (let i = 0; i < 3; i++) {
   const f = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.0), new THREE.MeshBasicMaterial({
     map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9
@@ -1694,12 +1712,15 @@ function buildRaid() {
     foot.position.y = 0.13;
     const gable = add(new THREE.Mesh(new THREE.CylinderGeometry(0.001, w * 0.74, h * 0.44, 4, 1), rWood));
     gable.rotation.y = Math.PI / 4; gable.position.y = h + h * 0.22; gable.scale.z = d / w;
+    const roofSlabs = [];
     for (const sgn of [-1, 1]) {
       const half = w * 0.58;
       const slab = add(new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(half, half * 0.5) * 1.04, 0.12, d + 0.4), rThatch));
       slab.position.set(sgn * half * 0.5, h + h * 0.44 + half * 0.5 * 0.5, 0);
       slab.rotation.z = sgn * -Math.atan(0.5);
+      roofSlabs.push({ m: slab, x: slab.position.x, y: slab.position.y, z: slab.rotation.z, sgn });
     }
+    g.userData.roof = roofSlabs;
     const door = add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.3, 0.08), rDark));
     door.position.set(0, 0.65, d / 2 + 0.02);
     const win = add(new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.36), rWindow));
@@ -2105,6 +2126,8 @@ enemyArc.visible = false;
 
 /* sparks: one small pool, thrown out where steel meets steel */
 const CHAR_COL = new THREE.Color(0x181310);
+const FOG_NIGHT = new THREE.Color(0x28394f);
+const FOG_SMOKE = new THREE.Color(0x2a2119);
 const SPK = 96;
 const sparkPos = new Float32Array(SPK * 3);
 const sparkVel = new Float32Array(SPK * 3);
@@ -2442,7 +2465,7 @@ function resolveChoice(kind) {
 
 function ensureEmbers() {
   if (raid.emberPts) return;
-  const n = 150;
+  const n = 240;
   const pos = new Float32Array(n * 3);
   raid.emberSeed = [];
   for (let i = 0; i < n; i++) {
@@ -2455,7 +2478,7 @@ function ensureEmbers() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   raid.emberPts = new THREE.Points(g, new THREE.PointsMaterial({
-    size: 0.07, map: dotTex, color: 0xffa45a, transparent: true, opacity: 0.6,
+    size: 0.095, map: dotTex, color: 0xffb066, transparent: true, opacity: 0.72,
     depthWrite: false, blending: THREE.AdditiveBlending
   }));
   scene.add(raid.emberPts);
@@ -2475,31 +2498,56 @@ function igniteHut(h, i) {
       }
     });
   }
-  for (let k = 0; k < 5; k++) {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.5), new THREE.MeshBasicMaterial({
-      map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
-      opacity: 0.95, side: THREE.DoubleSide
-    }));
-    f.position.set(wp.x + rnd(-1.5, 1.5), base * 0.8, wp.z + rnd(-1.5, 1.5));
+  for (let k = 0; k < 8; k++) {
+    const tall = k < 6;
+    const f = new THREE.Mesh(
+      new THREE.PlaneGeometry(tall ? rnd(1.8, 2.6) : rnd(1.1, 1.6), tall ? rnd(3.2, 4.4) : rnd(1.4, 2.1)),
+      new THREE.MeshBasicMaterial({
+        map: flameSharp, color: 0xffd2a4, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+        opacity: 0.8, side: THREE.DoubleSide
+      }));
+    /* tall tongues stand over the roof, the low ones climb the walls */
+    const spread = tall ? 1.8 : 1.6;
+    f.position.set(wp.x + rnd(-spread, spread), tall ? base * 1.05 : base * 0.4, wp.z + rnd(-spread, spread));
     f.rotation.y = rnd(0, 3);
     f.renderOrder = 3;
+    /* each tongue keeps a slot on the near side of the hut and follows the camera,
+       so the fire is never hidden behind the walls */
+    f.userData.ang = (k / 8 - 0.5) * 2.9 + rnd(-0.16, 0.16);
+    f.userData.rad = tall ? rnd(1.5, 2.1) : rnd(1.7, 2.2);
+    f.userData.g = 1;
     scene.add(f); fl.push(f);
   }
-  const li = new THREE.PointLight(0xff7a2a, 0, 17, 1.6);
+  /* the hot core: a blown-out white heart that re-forms */
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0xffe0b0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  core.position.set(wp.x, base * 1.0, wp.z);
+  core.scale.set(2.4, 2.4, 1);
+  scene.add(core);
+  /* heat haze: a faint wobbling sheet over the fire */
+  const heat = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.2), new THREE.MeshBasicMaterial({
+    map: glowTex, color: 0xffc088, transparent: true, opacity: 0.05, depthWrite: false,
+    blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  }));
+  heat.position.set(wp.x, base * 1.5, wp.z);
+  heat.renderOrder = 4;
+  scene.add(heat);
+  const li = new THREE.PointLight(0xff8a30, 0, 22, 1.5);
   li.position.set(0, base + 0.4, 0);
   h.add(li);
   /* a column of smoke over the roof */
   const sm = [];
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 7; k++) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: glowTex, color: 0x232528, transparent: true, opacity: 0, depthWrite: false
+      map: glowTex, color: k < 4 ? 0x4d525a : 0x6b727b, transparent: true, opacity: 0, depthWrite: false
     }));
-    sp.position.set(wp.x + rnd(-0.6, 0.6), base + 1.0, wp.z + rnd(-0.6, 0.6));
-    sp.scale.set(rnd(1.6, 2.4), rnd(1.6, 2.4), 1);
-    sp.userData.t = k / 4;
+    sp.position.set(wp.x + rnd(-0.8, 0.8), base + 1.0, wp.z + rnd(-0.8, 0.8));
+    sp.scale.set(rnd(1.8, 2.6), rnd(1.8, 2.6), 1);
+    sp.userData.t = k / 7;
     scene.add(sp); sm.push(sp);
   }
-  raid.fires.push({ fl, li, t: 0, grow: 0, y0: base * 0.8, sm, sx: wp.x, sz: wp.z, base, mats: h.userData.mats });
+  raid.fires.push({ fl, li, core, heat, t: 0, grow: 0, gust: 1, fell: false, y0: base * 0.8, sm, sx: wp.x, sz: wp.z, base, mats: h.userData.mats, roof: h.userData.roof });
   ensureEmbers();
   sfx('fire');
 }
@@ -2661,9 +2709,9 @@ function raidTick(dt, t) {
   if (raid.emberPts) {
     const pa = raid.emberPts.geometry.attributes.position;
     for (let i = 0; i < pa.count; i++) {
-      let y = pa.getY(i) + dt * (0.9 + (i % 5) * 0.16);
+      let y = pa.getY(i) + dt * (1.3 + (i % 5) * 0.22);
       const seed = raid.emberSeed[i];
-      if (y > seed.y + 4.6) { y = seed.y + 0.3; }
+      if (y > seed.y + 5.6) { y = seed.y + 0.3; }
       pa.setY(i, y);
       pa.setX(i, seed.x + Math.sin(t * 1.7 + i) * 0.45);
       pa.setZ(i, seed.z + Math.cos(t * 1.3 + i * 0.7) * 0.45);
@@ -2690,33 +2738,81 @@ function raidTick(dt, t) {
 
   for (const fr of raid.fires) {
     fr.t += dt;
-    /* it climbs the hut over a couple of seconds instead of popping into full flame */
-    fr.grow = Math.min(1, fr.grow + dt * 0.5);
+    /* it takes the timber fast, then roars */
+    fr.grow = Math.min(1, fr.grow + dt * (0.9 + fr.t * 0.15));
     const g = fr.grow;
-    fr.y0 = fr.base * (0.72 + 0.46 * g);
+    fr.y0 = fr.base * (0.72 + 0.5 * g);
+    /* gusts: every so often a tongue blows out and re-forms */
+    if (Math.random() < dt * 2.2) fr.gust = rnd(1.12, 1.45);
+    fr.gust = approach(fr.gust, 1, dt * 4);
     if (fr.mats) {
       for (const mm of fr.mats) {
         if (!mm.c) continue;
-        mm.m.color.copy(mm.c).lerp(CHAR_COL, g * 0.82);
-        if (mm.m.emissive) mm.m.emissive.setRGB(0.11 * g, 0.028 * g, 0.008 * g);
+        mm.m.color.copy(mm.c).lerp(CHAR_COL, Math.min(1, g * 1.1));
+        if (mm.m.emissive) mm.m.emissive.setRGB(0.14 * g, 0.035 * g, 0.01 * g);
       }
     }
     for (const sp of fr.sm) {
-      sp.userData.t = (sp.userData.t + dt * 0.14) % 1;
+      sp.userData.t = (sp.userData.t + dt * 0.11) % 1;
       const k = sp.userData.t;
-      sp.position.y = fr.base + 0.9 + k * 3.6;
-      sp.position.x = fr.sx + Math.sin(k * 4.4) * 0.6 + k * 1.1;
-      sp.scale.setScalar(1.1 + k * 2.8);
-      sp.material.opacity = Math.min(1, k * 4) * (1 - k) * 0.5 * g;
+      sp.position.y = fr.base + 0.7 + k * 7.4;
+      sp.position.x = fr.sx + Math.sin(k * 3.1) * 0.9 + k * 2.6;
+      sp.position.z = fr.sz + Math.cos(k * 2.4) * 0.7 + k * 0.9;
+      sp.scale.setScalar(1.8 + k * 7.4);
+      sp.material.opacity = Math.min(1, k * 5) * (1 - k) * 0.9 * g;
     }
     for (let i = 0; i < fr.fl.length; i++) {
       const f = fr.fl[i];
-      const sx = 1 + Math.sin(t * (7 + i) + i) * 0.14, sy = 1.1 + Math.sin(t * (9 + i * 2)) * 0.22;
-      f.scale.set(sx * (0.3 + 0.7 * g), sy * (0.35 + 0.75 * g), 1);
-      f.position.y = fr.y0 + Math.sin(t * (5 + i)) * 0.12;
+      const tall = i < 5;
+      const sx = 1 + Math.sin(t * (7 + i) + i) * 0.16;
+      const sy = (1.05 + Math.sin(t * (9 + i * 2)) * 0.26) * (i === 0 ? fr.gust : 1);
+      const base = tall ? (0.35 + 0.75 * g) : (0.4 + 0.7 * g);
+      f.scale.set(sx * base, sy * (tall ? 0.4 + 0.85 * g : 0.5 + 0.7 * g), 1);
+      const ca = Math.atan2(camera.position.x - fr.sx, camera.position.z - fr.sz);
+      const a2 = ca + f.userData.ang;
+      f.position.x = fr.sx + Math.sin(a2) * f.userData.rad;
+      f.position.z = fr.sz + Math.cos(a2) * f.userData.rad;
+      f.position.y = fr.y0 + Math.sin(t * (5 + i) + i) * 0.16;
       f.rotation.y = Math.atan2(camera.position.x - f.position.x, camera.position.z - f.position.z);
     }
-    fr.li.intensity = 13 * g * (0.85 + Math.sin(t * 14 + fr.t) * 0.15);
+    /* the core blows out white and re-forms */
+    if (fr.core) {
+      const beat = 0.55 + 0.45 * Math.sin(t * 6.7 + fr.t * 2.1);
+      fr.core.material.opacity = (0.22 + 0.26 * beat) * g;
+      fr.core.scale.setScalar((2.0 + 0.8 * beat) * (0.6 + 0.6 * g));
+    }
+    if (fr.heat) {
+      fr.heat.material.opacity = (0.04 + 0.03 * Math.abs(Math.sin(t * 2.3 + fr.t))) * g;
+      fr.heat.scale.set(1 + 0.12 * Math.sin(t * 1.7 + fr.t), 1 + 0.16 * Math.sin(t * 2.1 + fr.t * 1.3), 1);
+      fr.heat.rotation.y = Math.atan2(camera.position.x - fr.sx, camera.position.z - fr.sz);
+    }
+    /* the roof gives way and falls in */
+    if (!fr.fell && fr.t > 2.3 && fr.roof) {
+      fr.fell = true; fr.fellT = 0;
+      burst(fr.sx, fr.base + 0.7, fr.sz, 26, 3.4);
+      sfx('thud');
+      shake = Math.min(0.7, shake + 0.18);
+    }
+    if (fr.fell && fr.roof) {
+      fr.fellT = Math.min(1, (fr.fellT || 0) + dt * 1.3);
+      const k = ease(fr.fellT);
+      for (const r of fr.roof) {
+        r.m.position.y = r.y - 0.62 * k;
+        r.m.rotation.z = r.z + r.sgn * 0.55 * k;
+      }
+    }
+    /* the light jumps and gutters instead of glowing steady */
+    const flick = 0.72 + 0.2 * Math.sin(t * 17.3 + fr.t * 3.1) + 0.14 * Math.sin(t * 29.7 + fr.t) + 0.08 * Math.sin(t * 47.1);
+    fr.li.intensity = 16 * g * flick;
+  }
+  /* smoke darkens the whole sky as the village goes up */
+  if (raid.fires.length) {
+    let sum = 0;
+    for (const f of raid.fires) sum += f.grow;
+    const fg = Math.min(1, sum / raid.fires.length);
+    scene.fog.color.lerpColors(FOG_NIGHT, FOG_SMOKE, fg * 0.9);
+    scene.fog.density = 0.034 + fg * 0.014;
+    hemi.intensity = 1.2 - fg * 0.3;
   }
 
   /* the lamp on the shore: three pulses toward the sea */
