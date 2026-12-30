@@ -79,6 +79,83 @@
   #end .s{font-size:12px;color:#9a9182;letter-spacing:2px}
   #end .rule{width:64px;height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,106,.6),transparent);margin:6px 0}
 
+
+  /* ---------- combat HUD ---------- */
+  #php{position:absolute;left:26px;bottom:calc(152px + env(safe-area-inset-bottom));width:96px;height:3px;
+    background:rgba(160,180,200,.12);border-radius:3px;overflow:hidden;opacity:0;transition:opacity .5s}
+  #php.on{opacity:1}
+  #php i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#6f8fb0,#b39a6a);
+    transform-origin:right center;transition:transform .25s}
+  #ehp{position:absolute;top:calc(42px + env(safe-area-inset-top));right:14px;left:14px;text-align:center;
+    opacity:0;transition:opacity .3s}
+  #ehp.on{opacity:1}
+  #ehp b{display:block;font-size:11px;color:#c39b83;letter-spacing:1px;margin-bottom:5px;font-weight:600;
+    text-shadow:0 2px 8px #000}
+  #ehp .bar{height:4px;border-radius:3px;background:rgba(18,12,10,.72);overflow:hidden;
+    border:1px solid rgba(190,110,80,.26);width:132px;margin:0 auto}
+  #ehp .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b8442e,#e08a52);
+    transform-origin:right center;transition:transform .18s}
+
+  #acts{position:absolute;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));
+    display:flex;align-items:flex-end;gap:10px;pointer-events:none;opacity:0;transition:opacity .35s}
+  #acts.on{opacity:1;pointer-events:auto}
+  .ab{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:inherit;
+    font-weight:700;color:#e8dcc4;border:1px solid rgba(200,168,106,.32);
+    background:radial-gradient(circle at 38% 32%,rgba(40,50,62,.9),rgba(14,18,24,.93));
+    box-shadow:0 6px 18px rgba(0,0,0,.55);transition:transform .09s,background .15s,border-color .15s}
+  .ab:active,.ab.hit{transform:scale(.93)}
+  #aL{width:60px;height:60px;font-size:12.5px}
+  #aH{width:72px;height:72px;font-size:13px;border-color:rgba(224,138,82,.4)}
+  #aB{width:54px;height:54px;font-size:12px}
+  #aB.on{background:radial-gradient(circle at 38% 32%,rgba(88,118,148,.95),rgba(18,28,40,.95));
+    border-color:rgba(150,190,230,.66)}
+
+  #hurt{position:fixed;inset:0;z-index:14;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(150,20,10,0) 40%,rgba(150,20,10,.6) 100%)}
+
+  /* ---------- the choice ---------- */
+  #choice{position:fixed;inset:0;z-index:18;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-end;gap:11px;padding:0 18px calc(30px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,rgba(6,9,12,.95),rgba(6,9,12,.6) 40%,rgba(6,9,12,0) 70%);
+    opacity:0;pointer-events:none;transition:opacity .7s}
+  #choice.on{opacity:1;pointer-events:auto}
+  #choice .q{font-size:15px;color:#e6dcc9;text-align:center;line-height:1.9;margin-bottom:2px;
+    text-shadow:0 2px 12px #000}
+  #choice .q em{font-style:normal;color:#d9bd83}
+  #choice button{width:100%;max-width:330px;padding:14px 16px;border-radius:14px;font-family:inherit;
+    font-size:14.5px;font-weight:700;color:#ece0c8;border:1px solid rgba(200,168,106,.38);
+    background:linear-gradient(180deg,rgba(26,33,42,.96),rgba(13,17,23,.96));
+    box-shadow:0 10px 30px rgba(0,0,0,.6)}
+  #choice button span{display:block;font-size:10.5px;font-weight:400;color:#8d8474;margin-top:4px}
+  #choice #cBurn{border-color:rgba(214,96,48,.46)}
+  #choice #cBurn span{color:#a3776a}
+
+  /* ---------- the crossing ---------- */
+  #sail{position:fixed;inset:0;z-index:26;background:#05080b;opacity:0;pointer-events:none;
+    transition:opacity 1.1s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+  #sail.on{opacity:1;pointer-events:auto}
+  #sail .wake{position:absolute;left:-10%;right:-10%;bottom:36%;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(150,180,210,.3),transparent);
+    animation:drift 4.6s linear infinite}
+  #sail .hull{width:76px;height:24px;border-radius:0 0 44% 44%;
+    background:linear-gradient(180deg,#0e151d,#05090c);position:relative;
+    box-shadow:0 12px 26px rgba(0,0,0,.75)}
+  #sail .hull:before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:42px;
+    margin-left:-1px;background:rgba(190,205,220,.32)}
+  #sail .hull:after{content:"";position:absolute;left:50%;bottom:calc(100% + 6px);width:32px;height:36px;
+    margin-left:2px;background:linear-gradient(180deg,rgba(120,150,180,.26),rgba(120,150,180,.04));
+    clip-path:polygon(0 0,100% 42%,0 100%)}
+  #sail .tx{font-size:14px;color:#cfc6b4;text-align:center;line-height:2;opacity:0;transition:opacity .9s;
+    text-shadow:0 2px 14px #000;padding:0 26px;min-height:52px}
+  #sail .tx.on{opacity:1}
+  @keyframes drift{0%{transform:translateX(-30%)}100%{transform:translateX(30%)}}
+
+  #end .c{font-size:12.5px;color:#b5aa96;text-align:center;line-height:1.95;max-width:300px;padding:0 20px}
+  #end .h{font-size:11px;color:#7f8794;text-align:center;line-height:1.95;max-width:292px;padding:0 22px;
+    margin-top:2px}
+  #end .again{margin-top:14px;padding:9px 22px;border-radius:22px;font-family:inherit;font-size:12px;
+    color:#cbb98f;border:1px solid rgba(200,168,106,.3);background:rgba(14,19,26,.7)}
+
   #boot{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
     background:#0b1016;color:#8d8474;font-size:12px;letter-spacing:1px;transition:opacity .6s}
   #boot.off{opacity:0;pointer-events:none}
@@ -91,11 +168,24 @@
   <div id="hint">اسحب على الشاشة تلف الكاميرا</div>
   <div id="skip">اضغط للتخطي</div>
   <div id="snd">♪</div>
+  <div id="php"><i></i></div>
+  <div id="ehp"><b>غزاة سكوجفيك</b><div class="bar"><i></i></div></div>
+  <div id="acts"><button class="ab" id="aB">صد</button><button class="ab" id="aL">ضربة</button><button class="ab" id="aH">قوية</button></div>
   <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
   <div id="talk"><i></i><span>تكلم</span></div>
   <div id="dlg"><div class="who"><b>فولفا</b><s></s></div><div class="line"></div><div class="more">اضغط للمتابعة</div></div>
 </div>
-<div id="end"><div class="k">مملكة الخيانة</div><div class="rule"></div><div class="t">الفصل الأول: أول غارة</div><div class="s">قريب</div></div>
+<div id="end"><div class="k">مملكة الخيانة</div><div class="rule"></div>
+  <div class="t" id="endT"></div><div class="c" id="endC"></div><div class="s" id="endCh"></div>
+  <div class="rule"></div><div class="h" id="endH"></div><div class="s" id="endN"></div>
+  <button class="again" id="again">من الأول</button></div>
+<div id="hurt"></div>
+<div id="choice">
+  <div class="q">القرية بقت في إيدك.<br><em>هتعمل إيه؟</em></div>
+  <button id="cSilver">خد الفضة وامشي<span>الفضة تتباع، ومحدش هيتكلم</span></button>
+  <button id="cBurn">حرّق القرية<span>مش هيفضل حاجة تشهد عليك</span></button>
+</div>
+<div id="sail"><div class="wake"></div><div class="hull"></div><div class="tx" id="sailTx"></div></div>
 <div id="boot">بيتحمّل…</div>
 <script type="importmap">
 {
@@ -112,6 +202,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { clone as SkeletonClone } from 'three/addons/utils/SkeletonUtils.js';
+const SkeletonUtils = { clone: SkeletonClone };
 
 /* ---------------------------------------------------------------- renderer */
 const app = document.getElementById('app');
@@ -692,6 +784,8 @@ volvaRig.add(volvaPivot);
 
 const WALK_YAW = 2.39;   /* the walking clip turns the body; the pivot carries the correction */
 let heroMixer = null, volvaMixer = null, heroIdle = null, heroWalk = null, volvaIdle = null;
+let mageGltf = null;
+let heroChar = null;
 let heroReady = false, volvaReady = false;
 
 const loader = new GLTFLoader();
@@ -715,6 +809,7 @@ function tint(obj, hex) {
 }
 
 Promise.all([load('../cast/Barbarian.glb'), load('../cast/Mage.glb')]).then(([hg, vg]) => {
+  mageGltf = vg;
   /* hero */
   const hm = hg.scene;
   fitHeight(hm, 1.78);
@@ -725,6 +820,38 @@ Promise.all([load('../cast/Barbarian.glb'), load('../cast/Mage.glb')]).then(([hg
   const walkClip = hg.animations.find(a => a.name === 'Walking_A') || hg.animations[1];
   heroIdle = heroMixer.clipAction(idleClip); heroIdle.play();
   heroWalk = heroMixer.clipAction(walkClip); heroWalk.play(); heroWalk.setEffectiveWeight(0);
+  const hb = boneSet(hm);
+  heroChar = { bones: hb.bones, base: hb.base, pose: { armR: 0, armL: 0, foreR: 0, foreL: 0, chest: 0, spine: 0, twist: 0, dirty: false } };
+  /* how far one walk cycle actually carries him — measured from the foot bone,
+     not guessed, so the timeScale can keep the feet from skating */
+  try {
+    const probe = SkeletonUtils.clone(hm);
+    const holder = new THREE.Group();
+    holder.add(probe);
+    scene.add(holder);
+    const pm = new THREE.AnimationMixer(probe);
+    pm.clipAction(walkClip).play();
+    const foot = probe.getObjectByName('foot.l') || probe.getObjectByName('footl') ||
+                 probe.getObjectByName('lowerleg.l') || probe.getObjectByName('lowerlegl');
+    if (foot) {
+      let loX = 1e9, hiX = -1e9, loZ = 1e9, hiZ = -1e9;
+      const v = new THREE.Vector3();
+      for (let i = 0; i <= 24; i++) {
+        pm.setTime(walkClip.duration * i / 24);
+        probe.updateMatrixWorld(true);
+        foot.getWorldPosition(v);
+        loX = Math.min(loX, v.x); hiX = Math.max(hiX, v.x);
+        loZ = Math.min(loZ, v.z); hiZ = Math.max(hiZ, v.z);
+      }
+      window.__stride = { name: foot.name, loX: +loX.toFixed(3), hiX: +hiX.toFixed(3), loZ: +loZ.toFixed(3), hiZ: +hiZ.toFixed(3), dur: +walkClip.duration.toFixed(3) };
+      const step = Math.max(hiX - loX, hiZ - loZ);
+      if (step > 0.12) { strideDist = step * 2; walkClipDur = walkClip.duration; }
+    }
+    scene.remove(holder);
+  } catch (e) { /* keep the default stride */ }
+  naturalSpeed = strideDist / walkClipDur;
+  speed = naturalSpeed * 1.8;
+  runSpeed = naturalSpeed * 2.5;
   heroReady = true;
 
   /* volva */
@@ -750,6 +877,9 @@ let camYaw = 0, camPitch = 0.34, camDist = 7.2;
 const camPos = new THREE.Vector3(0, 3, 11);
 const camLook = new THREE.Vector3(0, 1.2, 6.2);
 const tmpV = new THREE.Vector3();
+const camRay = new THREE.Raycaster();
+const camFrom = new THREE.Vector3();
+const camWant = new THREE.Vector3();
 
 /* ------------------------------------------------------------------ input */
 const stickZone = document.getElementById('stickZone');
@@ -832,7 +962,7 @@ function advance() {
     elDlg.classList.remove('on');
     talking = false; done = true;
     elObj.classList.add('off');
-    setTimeout(() => elEnd.classList.add('on'), 800);
+    setTimeout(startSail, 600);
     return;
   }
   elLine.textContent = LINES[dlgIndex];
@@ -851,7 +981,9 @@ composer.addPass(new OutputPass());
 let bloomOn = true;
 
 /* ---------------------------------------------------------------- movement */
-const speed = 2.25;
+let speed = 2.25, runSpeed = 3.3;
+let vel = 0, strideDist = 1.35, walkClipDur = 1.2, naturalSpeed = 1.12, stridePhase = 0;
+let lean = 0, moveX = 0, moveZ = 0;
 let heroYaw = Math.PI;
 let intro = true, introT = 0, introFrozen = false;
 const INTRO_DUR = 4.4;
@@ -868,35 +1000,89 @@ function update(dt) {
   const mx = fx * input.y + fz * input.x;
   const mz = fz * input.y - fx * input.x;
   const mag = Math.hypot(mx, mz);
-  const moving = mag > 0.06 && !talking;
+  const canMove = !talking && !raid.choice && !hero.dead && !raid.cine && hero.stagger <= 0;
+  const moving = mag > 0.08 && canMove;
 
+  /* how fast he wants to be going: a slow shuffle near the centre of the stick,
+     a full stride past ~70 %, a run when it is pinned */
+  let wantSpeed = 0;
   if (moving) {
-    const nx = mx / (mag || 1), nz = mz / (mag || 1);
-    heroRig.position.x += nx * speed * Math.min(1, mag) * dt;
-    heroRig.position.z += nz * speed * Math.min(1, mag) * dt;
-    const want = Math.atan2(nx, nz);
+    const k = Math.min(1, (mag - 0.08) / 0.62);
+    wantSpeed = speed * (0.4 + 0.6 * k);
+    if (mag > 0.93) wantSpeed = runSpeed;
+  }
+  const accel = wantSpeed > vel ? 9.0 : 12.5;
+  vel += Math.max(-accel * dt, Math.min(accel * dt, wantSpeed - vel));
+  if (vel < 0.02) vel = 0;
+
+  if (moving) { moveX = mx / mag; moveZ = mz / mag; }
+
+  /* he turns into the new direction over about a fifth of a second, never snaps */
+  let turnRate = 0;
+  if (moving) {
+    const want = Math.atan2(moveX, moveZ);
     let d = want - heroYaw;
     while (d > Math.PI) d -= Math.PI * 2;
     while (d < -Math.PI) d += Math.PI * 2;
-    heroYaw += d * Math.min(1, dt * 11);
+    const maxTurn = 9.5 * dt;
+    const turn = Math.max(-maxTurn, Math.min(maxTurn, d));
+    heroYaw += turn;
+    turnRate = turn / Math.max(dt, 0.0001);
   }
+  /* the body leans into the turn and settles back out of it */
+  lean = approach(lean, Math.max(-0.14, Math.min(0.14, turnRate * 0.022)), dt * 7);
+
   heroRig.rotation.y = heroYaw;
-  heroPivot.rotation.y = walkW > 0.5 ? WALK_YAW : 0;
+  heroRig.position.x += Math.sin(heroYaw) * vel * dt;
+  heroRig.position.z += Math.cos(heroYaw) * vel * dt;
+  heroPivot.rotation.z = lean;
 
   /* keep him on the ground plane and off the water */
-  heroRig.position.z = Math.max(-12.6, Math.min(16, heroRig.position.z));
-  heroRig.position.x = Math.max(-17, Math.min(17, heroRig.position.x));
+  if (raid.on) {
+    heroRig.position.z = Math.max(-12.0, Math.min(12.6, heroRig.position.z));
+    heroRig.position.x = Math.max(RX - 15.4, Math.min(RX + 15.4, heroRig.position.x));
+  } else {
+    heroRig.position.z = Math.max(-12.6, Math.min(16, heroRig.position.z));
+    heroRig.position.x = Math.max(-17, Math.min(17, heroRig.position.x));
+  }
   heroRig.position.y = groundY(heroRig.position.x, heroRig.position.z);
 
-  /* animation blend */
-  walkW += ((moving ? 1 : 0) - walkW) * Math.min(1, dt * 8);
+  /* animation blend: the clip's speed is tied to the real ground speed, so the
+     feet stay planted at any pace, and the legs wind down as he slows */
+  const blendTarget = Math.min(1, vel / Math.max(0.4, speed * 0.55));
+  walkW = approach(walkW, blendTarget, dt * (blendTarget > walkW ? 11 : 7));
   if (heroWalk) {
     heroWalk.setEffectiveWeight(walkW);
     heroIdle.setEffectiveWeight(1 - walkW);
-    heroWalk.timeScale = 0.95 + Math.min(1, mag) * 0.25;
+    const ts = vel / Math.max(0.25, naturalSpeed);
+    heroWalk.timeScale = Math.max(0.45, Math.min(2.5, ts));
+    heroPivot.rotation.y = WALK_YAW * walkW;
+    /* a breath of vertical travel and a counter-rotating shoulder, both tied to
+       the clip's own phase so they cannot drift out of step */
+    const ph = heroWalk.time / Math.max(0.2, walkClipDur) * Math.PI * 2;
+    stridePhase = ph;
+    heroPivot.position.y = Math.sin(ph * 2) * 0.016 * walkW;
+    if (heroChar) {
+      heroChar.pose.twist = Math.sin(ph) * 0.12 * walkW;
+      heroChar.pose.chest = -0.05 * Math.min(1, vel / Math.max(0.4, speed)) - (runSpeed > 0 && vel > speed * 1.15 ? 0.05 : 0);
+      heroChar.pose.dirty = true;
+    }
   }
   if (heroMixer) heroMixer.update(dt);
   if (volvaMixer) volvaMixer.update(dt);
+  if (heroChar) {
+    const a = hero.atk;
+    if (a) {
+      const raiseTo = a.heavy ? 2.5 : 2.1;
+      if (a.t < a.hitAt) heroChar.pose.armR = raiseTo * Math.min(1, a.t / (a.hitAt * 0.75));
+      else heroChar.pose.armR = raiseTo - (raiseTo + 1.25) * Math.min(1, (a.t - a.hitAt) / Math.max(0.08, a.dur - a.hitAt));
+      heroChar.pose.dirty = true;
+    } else if (heroChar.pose.dirty) {
+      heroChar.pose.armR *= 0.72;
+      if (Math.abs(heroChar.pose.armR) < 0.03) { heroChar.pose.armR = 0; heroChar.pose.dirty = false; }
+    }
+    if (heroChar.pose.dirty) applyPose(heroChar);
+  }
 
   /* volva turns her head/body toward him when he is close */
   if (volvaReady) {
@@ -921,8 +1107,28 @@ function update(dt) {
     1.35 + camDist * sy + 0.35,
     heroRig.position.z + Math.cos(camYaw) * camDist * cy
   );
-  camPos.lerp(want, 1 - Math.pow(0.0016, dt));
-  camLook.lerp(tmpV.set(heroRig.position.x, 1.25, heroRig.position.z), 1 - Math.pow(0.0008, dt));
+  /* if a hut stands between the camera and him, pull the camera in */
+  if (raid.on && raid.blockers && raid.blockers.length) {
+    camFrom.set(heroRig.position.x, 1.5, heroRig.position.z);
+    camWant.copy(want).sub(camFrom);
+    const len = camWant.length();
+    if (len > 0.6) {
+      camWant.divideScalar(len);
+      camRay.set(camFrom, camWant);
+      camRay.far = len;
+      const hit = camRay.intersectObjects(raid.blockers, false)[0];
+      if (hit) {
+        const d = Math.max(1.5, hit.distance - 0.4);
+        want.copy(camFrom).addScaledVector(camWant, d);
+      }
+    }
+  }
+  camPos.lerp(want, 1 - Math.pow(0.05, dt));
+  camLook.lerp(tmpV.set(
+    heroRig.position.x + Math.sin(heroYaw) * vel * 0.18,
+    1.25 + Math.sin(stridePhase * 2) * 0.012 * walkW,
+    heroRig.position.z + Math.cos(heroYaw) * vel * 0.18
+  ), 1 - Math.pow(0.012, dt));
   if (intro) {
     if (!introFrozen) introT += dt;
     const p = Math.min(1, introT / INTRO_DUR);
@@ -979,11 +1185,14 @@ function update(dt) {
   moon.position.set(heroRig.position.x - 9, 13, heroRig.position.z + 7);
   moon.target.position.set(heroRig.position.x, 0, heroRig.position.z);
   moon.target.updateMatrixWorld();
+
+  raidTick(dt, t);
 }
 
 
 /* --------------------------------------------------------------- the rise */
 function groundY(x, z) {
+  if (x > 100) return 0;
   const d = Math.hypot(x, z - 8.6);
   if (d < 4.0) return 1.15;
   if (d > 5.8) return 0;
@@ -1238,6 +1447,1053 @@ addEventListener('resize', () => {
   bloom.setSize(innerWidth, innerHeight);
 });
 
+/* ==================================================================== RAID
+   Slice 2 — الغارة على سكوجفيك. نفس المشهد، بس القرية على بعد 240 وحدة غرب
+   نوردفيك، فالشبورة بتخفي الحدود ومش محتاجين نشيل حاجة من الفصل الأول.
+   ------------------------------------------------------------------------ */
+const RX = 240;
+const raid = {
+  on: false, phase: 'none', built: false, assets: null, assetsPromise: null,
+  enemies: [], crew: [], villagers: [], fires: [], chest: null, silver: null,
+  engaged: null, won: false, choice: null, t: 0,
+  intro: false, introT: 0, cine: null, hintT: -1, hintLight: null, hintCrew: null
+};
+const hero = { hp: 100, maxHp: 100, blocking: false, cd: 0, atk: null, hurt: 0, stagger: 0, dead: false };
+let shake = 0;
+
+const FLAGS_KEY = 'mk_flags';
+const flags = (() => { try { return JSON.parse(localStorage.getItem(FLAGS_KEY) || '{}'); } catch (e) { return {}; } })();
+function setFlag(k, v) { flags[k] = v; try { localStorage.setItem(FLAGS_KEY, JSON.stringify(flags)); } catch (e) {} }
+
+/* ------------------------------------------------------------ HUD handles */
+const elPhp = document.getElementById('php');
+const elPhpI = elPhp.querySelector('i');
+const elEhp = document.getElementById('ehp');
+const elEhpI = elEhp.querySelector('i');
+const elEhpN = elEhp.querySelector('b');
+const elActs = document.getElementById('acts');
+const elChoice = document.getElementById('choice');
+const elSail = document.getElementById('sail');
+const elSailTx = document.getElementById('sailTx');
+const elHurt = document.getElementById('hurt');
+const elEndT = document.getElementById('endT');
+const elEndC = document.getElementById('endC');
+const elEndCh = document.getElementById('endCh');
+const elEndH = document.getElementById('endH');
+const elEndN = document.getElementById('endN');
+
+/* ------------------------------------------------------------------ sound */
+function sfx(kind) {
+  if (!audioCtx || audioCtx.state !== 'running' || !audioMaster) return;
+  const now = audioCtx.currentTime;
+  const out = audioCtx.createGain();
+  out.gain.value = 0.85; out.connect(audioMaster);
+  const noiseBuf = (dur, decay) => {
+    const sr = audioCtx.sampleRate, n = Math.max(64, Math.floor(sr * dur));
+    const b = audioCtx.createBuffer(1, n, sr), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (decay ? (1 - i / n) : 1);
+    return b;
+  };
+  if (kind === 'swing' || kind === 'heavy') {
+    const s = audioCtx.createBufferSource(); s.buffer = noiseBuf(0.26, true);
+    const f = audioCtx.createBiquadFilter(); f.type = 'bandpass';
+    f.frequency.value = kind === 'heavy' ? 480 : 980; f.Q.value = 1.5;
+    const g = audioCtx.createGain(); g.gain.value = kind === 'heavy' ? 0.7 : 0.4;
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    s.connect(f); f.connect(g); g.connect(out); s.start(now);
+  } else if (kind === 'hit' || kind === 'clang') {
+    const o = audioCtx.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(kind === 'clang' ? 1180 : 210, now);
+    o.frequency.exponentialRampToValueAtTime(kind === 'clang' ? 640 : 90, now + 0.18);
+    const g = audioCtx.createGain(); g.gain.value = kind === 'clang' ? 0.22 : 0.34;
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.24);
+    const s = audioCtx.createBufferSource(); s.buffer = noiseBuf(0.14, true);
+    const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2200;
+    const g2 = audioCtx.createGain(); g2.gain.value = 0.22; g2.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    s.connect(f); f.connect(g2); g2.connect(out); s.start(now);
+  } else if (kind === 'thud') {
+    const o = audioCtx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(48, now + 0.3);
+    const g = audioCtx.createGain(); g.gain.value = 0.4; g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    o.connect(g); g.connect(out); o.start(now); o.stop(now + 0.36);
+  } else if (kind === 'horn') {
+    for (const [fr, gn] of [[92, 0.16], [138, 0.07], [184, 0.04]]) {
+      const o = audioCtx.createOscillator(); o.type = 'sine'; o.frequency.value = fr;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gn, now + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.0);
+      o.connect(g); g.connect(out); o.start(now); o.stop(now + 2.1);
+    }
+  } else if (kind === 'fire') {
+    const s = audioCtx.createBufferSource(); s.buffer = noiseBuf(1.6);
+    const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+    const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.3, now + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, now + 1.7);
+    s.connect(f); f.connect(g); g.connect(out); s.start(now);
+  }
+}
+
+/* ------------------------------------------------------ character spawning */
+const AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
+const qTmp = new THREE.Quaternion();
+let POSE_AXIS_R = null;  /* dev: which local axis swings the sword arm */
+
+function boneSet(model) {
+  /* GLTFLoader strips dots from node names: upperarm.r arrives as upperarmr */
+  const bone = (n) => model.getObjectByName(n) || model.getObjectByName(n.replace('.', ''));
+  const bones = {
+    armR: bone('upperarm.r'), armL: bone('upperarm.l'),
+    foreR: bone('lowerarm.r'), foreL: bone('lowerarm.l'),
+    chest: bone('chest'), spine: bone('spine'), head: bone('head'), handR: bone('hand.r')
+  };
+  const base = {};
+  for (const k in bones) if (bones[k]) base[k] = bones[k].quaternion.clone();
+  return { bones, base };
+}
+
+function spawnChar(src, o) {
+  const model = SkeletonUtils.clone(src.scene);
+  fitHeight(model, o.h || 1.76);
+  if (o.tint) tint(model, o.tint);
+  else model.traverse(m => { if (m.isMesh && m.material) { m.material = m.material.clone(); m.castShadow = true; m.receiveShadow = true; } });
+  const rig = new THREE.Group();
+  rig.position.set(o.x, 0, o.z);
+  rig.rotation.y = o.ry || 0;
+  const pivot = new THREE.Group();
+  rig.add(pivot); pivot.add(model); scene.add(rig);
+  const mixer = new THREE.AnimationMixer(model);
+  const idleClip = src.animations.find(a => a.name === 'Idle') || src.animations[0];
+  const walkClip = src.animations.find(a => a.name === 'Walking_A') || src.animations[1];
+  const idle = mixer.clipAction(idleClip); idle.play();
+  const walk = mixer.clipAction(walkClip); walk.play(); walk.setEffectiveWeight(0);
+  mixer.timeScale = o.ts || 1;
+  idle.time = Math.random() * 2;
+  const { bones, base } = boneSet(model);
+  return {
+    model, rig, pivot, mixer, idle, walk, bones, base, walkW: 0,
+    pose: { armR: 0, armL: 0, foreR: 0, foreL: 0, chest: 0, spine: 0, dirty: false }
+  };
+}
+
+function applyPose(c) {
+  const p = c.pose;
+  if (!p.dirty) return;
+  const set = (name, axis, ang) => {
+    const b = c.bones[name];
+    if (!b) return;
+    if (Math.abs(ang) < 0.0006) return;
+    b.quaternion.copy(c.base[name]);
+    qTmp.setFromAxisAngle(axis, ang); b.quaternion.multiply(qTmp);
+  };
+  set('armR', POSE_AXIS_R || AX.x, p.armR); set('armL', AX.x, p.armL);
+  set('foreR', AX.x, p.foreR); set('foreL', AX.x, p.foreL);
+  set('chest', AX.x, p.chest); set('spine', AX.z, p.spine);
+  const ch = c.bones.chest;
+  if (ch && Math.abs(p.twist || 0) > 0.0006) {
+    qTmp.setFromAxisAngle(AX.y, p.twist);
+    ch.quaternion.multiply(qTmp);
+  }
+}
+function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function approach(cur, target, k) { return cur + (target - cur) * Math.min(1, k); }
+
+/* ------------------------------------------------------------- world build */
+function buildRaid() {
+  if (raid.built) return;
+  raid.built = true;
+
+  /* shingle / wet sand */
+  const sandCanvas = cv(256, (g, s) => {
+    g.fillStyle = '#2c3138'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 900; i++) {
+      const v = 34 + Math.floor(rnd(0, 34));
+      g.fillStyle = `rgba(${v},${v + 4},${v + 9},${rnd(0.18, 0.6)})`;
+      g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(1.2, 3.6), rnd(1, 2.6), rnd(0, 3), 0, 7); g.fill();
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = rnd(0, s), y = rnd(0, s), r = rnd(6, 20);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(190,203,216,.30)');
+      gr.addColorStop(1, 'rgba(190,203,216,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+  });
+  const sandMap = tex(sandCanvas, 18, 18);
+  const sandNormal = normalFrom(sandCanvas, 1.2); sandNormal.repeat.set(18, 18);
+
+  const groundR = new THREE.Mesh(new THREE.PlaneGeometry(112, 74), new THREE.MeshStandardMaterial({
+    map: sandMap, normalMap: sandNormal, normalScale: new THREE.Vector2(0.6, 0.6),
+    color: 0x9aa2ab, roughness: 0.74, metalness: 0.05
+  }));
+  groundR.rotation.x = -Math.PI / 2;
+  groundR.position.set(RX, -0.002, 6);
+  groundR.receiveShadow = true;
+  scene.add(groundR);
+
+  /* the water line, same as Nordvik's, plus a thin wet edge */
+  const edge = new THREE.Mesh(new THREE.PlaneGeometry(120, 5),
+    new THREE.MeshStandardMaterial({ color: 0x39434e, roughness: 0.28, metalness: 0.5 }));
+  edge.rotation.x = -Math.PI / 2;
+  edge.position.set(RX, 0.012, -12.2);
+  edge.receiveShadow = true;
+  scene.add(edge);
+
+  /* cooler timber for the enemy village */
+  const rWood = new THREE.MeshStandardMaterial({
+    map: woodMap, normalMap: woodNormal, normalScale: new THREE.Vector2(1.0, 1.0),
+    color: 0x9fa6ab, roughness: 0.9, metalness: 0.02
+  });
+  const rDark = new THREE.MeshStandardMaterial({
+    map: woodMap, normalMap: woodNormal, color: 0x7d8288, roughness: 0.92, metalness: 0.02
+  });
+  const rThatch = new THREE.MeshStandardMaterial({ map: furMap, color: 0x6f7168, roughness: 0.98, metalness: 0 });
+  const rWindow = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffa860, emissiveIntensity: 0.5, roughness: 1 });
+
+  function lowHut(dx, z, ry, w, d, h) {
+    const g = new THREE.Group();
+    g.position.set(RX + dx, 0, z); g.rotation.y = ry;
+    scene.add(g);
+    const add = (m) => { m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    const walls = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rWood));
+    walls.position.y = h / 2;
+    const foot = add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.26, d + 0.12),
+      new THREE.MeshStandardMaterial({ map: stoneMap, color: 0x6d737a, roughness: 0.86 })));
+    foot.position.y = 0.13;
+    const gable = add(new THREE.Mesh(new THREE.CylinderGeometry(0.001, w * 0.74, h * 0.44, 4, 1), rWood));
+    gable.rotation.y = Math.PI / 4; gable.position.y = h + h * 0.22; gable.scale.z = d / w;
+    for (const sgn of [-1, 1]) {
+      const half = w * 0.58;
+      const slab = add(new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(half, half * 0.5) * 1.04, 0.12, d + 0.4), rThatch));
+      slab.position.set(sgn * half * 0.5, h + h * 0.44 + half * 0.5 * 0.5, 0);
+      slab.rotation.z = sgn * -Math.atan(0.5);
+    }
+    const door = add(new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.3, 0.08), rDark));
+    door.position.set(0, 0.65, d / 2 + 0.02);
+    const win = add(new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.36), rWindow));
+    win.position.set(w * 0.26, h * 0.62, d / 2 + 0.05);
+    g.userData.h = h;
+    return g;
+  }
+
+  const h1 = lowHut(-9.0, -6.6, 0.3, 3.4, 2.9, 1.85);
+  const h2 = lowHut(4.6, -6.9, -0.22, 3.0, 2.6, 1.7);
+  const h3 = lowHut(9.8, 3.0, -0.9, 3.3, 2.8, 1.8);
+  const h4 = lowHut(-9.8, 4.6, 1.0, 3.0, 2.6, 1.72);
+  raid.huts = [h1, h2, h3, h4];
+
+  /* their beached fishing boat */
+  (function theirBoat() {
+    const g = new THREE.Group();
+    g.position.set(RX + 6.4, 0.06, -11.9); g.rotation.set(0.08, 0.42, 0.1);
+    scene.add(g);
+    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.3, 2.9, 8, 1, false, 0, Math.PI),
+      new THREE.MeshStandardMaterial({ map: woodMap, color: 0x8d9298, roughness: 0.88, side: THREE.DoubleSide }));
+    hull.rotation.z = Math.PI / 2; hull.rotation.y = Math.PI / 2;
+    hull.position.y = 0.22; hull.castShadow = true; g.add(hull);
+    for (const x of [-0.8, 0, 0.8]) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.66), rDark);
+      seat.position.set(x, 0.3, 0); g.add(seat);
+    }
+    for (const x of [-1.2, 1.2]) {
+      const oar = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 0.1), rDark);
+      oar.position.set(x * 1.1, 0.06, 0.5); oar.rotation.y = rnd(-0.3, 0.3); g.add(oar);
+    }
+  })();
+
+  /* our landing boat — the crew waits here */
+  (function landing() {
+    const g = new THREE.Group();
+    g.position.set(RX - 12.6, 0.04, -10.9); g.rotation.set(0.06, -0.28, -0.06);
+    scene.add(g);
+    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.34, 3.5, 10, 1, false, 0, Math.PI),
+      new THREE.MeshStandardMaterial({ map: woodMap, color: 0xa2865f, roughness: 0.82, side: THREE.DoubleSide }));
+    hull.rotation.z = Math.PI / 2; hull.rotation.y = Math.PI / 2;
+    hull.position.y = 0.24; hull.castShadow = true; hull.receiveShadow = true; g.add(hull);
+    for (const x of [-1.0, 0, 1.0]) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.72), darkWoodMat);
+      seat.position.set(x, 0.32, 0); g.add(seat);
+    }
+    /* mast stub + furled sail */
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.5, 6), darkWoodMat);
+    mast.position.set(0.1, 0.9, 0); g.add(mast);
+    const sail = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 8), new THREE.MeshStandardMaterial({
+      map: furMap, color: 0x9aa0a6, roughness: 1
+    }));
+    sail.rotation.z = Math.PI / 2; sail.position.set(0.1, 1.5, 0); g.add(sail);
+    /* the spear rack the crew left in it */
+    for (let i = 0; i < 3; i++) {
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.7, 5), darkWoodMat);
+      sp.position.set(-0.7 + i * 0.14, 0.55, 0.22 + i * 0.06);
+      sp.rotation.x = 0.28; sp.rotation.z = 0.1; g.add(sp);
+    }
+  })();
+
+  /* spoils: chest of silver + crates */
+  const chest = new THREE.Group();
+  chest.position.set(RX + 1.2, 0, 0.6); chest.rotation.y = -0.35;
+  scene.add(chest);
+  const chestBody = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.7), darkWoodMat);
+  chestBody.position.y = 0.31; chestBody.castShadow = true; chestBody.receiveShadow = true; chest.add(chestBody);
+  const lid = new THREE.Group(); lid.position.set(0, 0.62, -0.35); chest.add(lid);
+  const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(1.07, 0.12, 0.72), darkWoodMat);
+  lidMesh.position.set(0, 0.06, 0.35); lidMesh.castShadow = true; lid.add(lidMesh);
+  for (const x of [-0.36, 0.36]) {
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.66, 0.74), ironMat);
+    band.position.set(x, 0.31, 0); chest.add(band);
+  }
+  const silver = new THREE.Group(); silver.position.y = 0.6; chest.add(silver);
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xc6d2de, roughness: 0.26, metalness: 1 });
+  for (let i = 0; i < 16; i++) {
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(0.05, 0.1), 0), silverMat);
+    c.position.set(rnd(-0.4, 0.4), rnd(0, 0.12), rnd(-0.22, 0.22));
+    c.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3));
+    silver.add(c);
+  }
+  const silverGlow = new THREE.PointLight(0xbcd6f2, 0, 3.2, 2);
+  silverGlow.position.set(0, 0.75, 0);
+  chest.add(silverGlow);
+  raid.chest = chest; raid.lid = lid; raid.silver = silver; raid.silverGlow = silverGlow;
+
+  const cr = (dx, z, s, ry) => {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.5 * s, 0.5 * s, 0.5 * s), darkWoodMat);
+    c.position.set(RX + dx, 0.25 * s, z); c.rotation.y = ry;
+    c.castShadow = true; c.receiveShadow = true; scene.add(c);
+    return c;
+  };
+  cr(2.2, 0.2, 1.1, 0.4); cr(2.5, -0.4, 0.8, -0.3); cr(-0.2, 1.5, 0.9, 0.8);
+
+  /* their fire — the one warm thing on this beach */
+  const rFire = new THREE.Group();
+  rFire.position.set(RX + 3.4, 0, -2.2);
+  scene.add(rFire);
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2;
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(0.1, 0.15), 0),
+      new THREE.MeshStandardMaterial({ map: stoneMap, color: 0x686e74, roughness: 0.9 }));
+    st.position.set(Math.cos(a) * 0.46, 0.06, Math.sin(a) * 0.46);
+    st.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3));
+    rFire.add(st);
+  }
+  const rFlames = [];
+  for (let i = 0; i < 3; i++) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.72), new THREE.MeshBasicMaterial({
+      map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.92
+    }));
+    f.position.y = 0.4; f.rotation.y = i * Math.PI / 3;
+    rFire.add(f); rFlames.push(f);
+  }
+  const rLight = new THREE.PointLight(0xff8a34, 6.0, 11, 1.9);
+  rLight.position.set(0, 0.6, 0);
+  rFire.add(rLight);
+  raid.fire = rFlames; raid.fireLight = rLight;
+
+  /* two torches on poles so the huts read at night */
+  raid.torches = [];
+  for (const [dx, z] of [[-5.6, -7.2], [8.8, -4.4]]) {
+    const g = new THREE.Group();
+    g.position.set(RX + dx, 0, z); scene.add(g);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 6), darkWoodMat);
+    pole.position.y = 0.75; pole.castShadow = true; g.add(pole);
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.16, 8), ironMat);
+    head.position.y = 1.55; g.add(head);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.52), new THREE.MeshBasicMaterial({
+      map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85
+    }));
+    fl.position.y = 1.78; g.add(fl);
+    const li = new THREE.PointLight(0xffa050, 2.6, 7, 2);
+    li.position.y = 1.7; g.add(li);
+    raid.torches.push({ fl, li, g });
+  }
+
+  /* drying racks + barrels, so the beach is lived in */
+  (function rack() {
+    const g = new THREE.Group(); g.position.set(RX - 4.2, 0, 1.2); g.rotation.y = 0.5; scene.add(g);
+    for (const x of [-0.8, 0.8]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.7, 5), rDark);
+      p.position.set(x, 0.85, 0); p.castShadow = true; g.add(p);
+    }
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.75, 5), rDark);
+    bar.rotation.z = Math.PI / 2; bar.position.y = 1.65; g.add(bar);
+    for (let i = 0; i < 4; i++) {
+      const fish = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.4), new THREE.MeshStandardMaterial({
+        color: 0x9aa6b0, roughness: 0.5, metalness: 0.3, side: THREE.DoubleSide
+      }));
+      fish.position.set(-0.6 + i * 0.4, 1.3, 0);
+      g.add(fish);
+    }
+  })();
+  for (const [dx, z] of [[-2.0, -0.4], [5.2, 0.4], [-6.2, -1.6]]) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.6, 10), rWood);
+    b.position.set(RX + dx, 0.3, z); b.castShadow = true; b.receiveShadow = true; scene.add(b);
+  }
+
+  /* far silhouettes behind the village close the view */
+  const far = new THREE.MeshBasicMaterial({ color: 0x131c26, fog: true });
+  for (let i = 0; i < 7; i++) {
+    const w = rnd(3, 7), hh = rnd(2.4, 5.5);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, w), far);
+    b.position.set(RX + rnd(-30, 30), hh / 2 - 0.5, rnd(16, 26));
+    scene.add(b);
+  }
+  for (let i = 0; i < 5; i++) {
+    const w = rnd(2, 5), hh = rnd(1.5, 3);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, w), far);
+    b.position.set(RX + rnd(-34, 34), hh / 2 - 0.4, rnd(-30, -22));
+    scene.add(b);
+  }
+
+  /* snow drift along the water, matching the village */
+  const driftR = new THREE.Mesh(new THREE.PlaneGeometry(80, 3.0),
+    new THREE.MeshStandardMaterial({ map: snowMap, color: 0x8698a8, roughness: 0.9 }));
+  driftR.rotation.x = -Math.PI / 2;
+  driftR.position.set(RX, 0.02, -12.6);
+  driftR.receiveShadow = true;
+  scene.add(driftR);
+
+  /* the camera must not sit inside a hut */
+  raid.blockers = [];
+  for (const h of raid.huts) h.traverse(o => { if (o.isMesh) raid.blockers.push(o); });
+
+  /* moonlight and firelight on the water, same language as Nordvik */
+  raid.moonStreak = streak(RX - 9, -26, 9, 46, 0xa8c8e8, 0.24);
+  raid.moonStreak2 = streak(RX - 9, -15, 5, 18, 0xbcd6f0, 0.14);
+  raid.fireStreak = streak(RX + 3.4, -17, 2.2, 10, 0xff9a44, 0.0);
+
+  /* wet rocks along the shingle */
+  for (let i = 0; i < 14; i++) {
+    const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(0.16, 0.42), 0),
+      new THREE.MeshStandardMaterial({ map: stoneMap, color: 0x6b7278, roughness: 0.8, metalness: 0.1 }));
+    const dx = rnd(-15, 15), z = rnd(-12.6, 11);
+    r.position.set(RX + dx, rnd(0.02, 0.12), z);
+    r.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3));
+    r.castShadow = true; r.receiveShadow = true;
+    scene.add(r);
+  }
+  /* a few pale snow patches so the beach is not one flat tone */
+  const patchTex = new THREE.CanvasTexture(cv(128, (g, s) => {
+    const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,.95)');
+    gr.addColorStop(0.55, 'rgba(255,255,255,.6)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  }));
+  for (let i = 0; i < 7; i++) {
+    const pt = new THREE.Mesh(new THREE.CircleGeometry(rnd(1.4, 3.0), 18),
+      new THREE.MeshStandardMaterial({ map: snowMap, alphaMap: patchTex, color: 0x93a5b5, roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false }));
+    pt.rotation.x = -Math.PI / 2;
+    pt.position.set(RX + rnd(-14, 14), 0.008, rnd(-11, 11));
+    pt.receiveShadow = true;
+    scene.add(pt);
+  }
+}
+
+/* ------------------------------------------------------------ raid actors */
+function buildActors() {
+  const A = raid.assets;
+  if (!A) return;
+
+  /* three raiders of Skogvik */
+  const guards = [
+    { dx: 1.6, z: -3.4, hp: 58, dmg: 13, tint: 0xd6dde4, ts: 1.0, ry: -2.4 },
+    { dx: 7.2, z: 1.0, hp: 58, dmg: 13, tint: 0xc6ced6, ts: 1.05, ry: -1.2 },
+    { dx: -3.0, z: 4.6, hp: 80, dmg: 17, tint: 0xa9b3bd, ts: 0.92, ry: 0.8, big: true }
+  ];
+  for (const g of guards) {
+    const c = spawnChar(A.knight, {
+      x: RX + g.dx, z: g.z, ry: g.ry, h: g.big ? 1.92 : 1.8, tint: g.tint
+    });
+    const e = {
+      ...c, hp: g.hp, maxHp: g.hp, dmg: g.dmg, state: 'idle', t: 0, cd: rnd(0.4, 1.2),
+      dead: false, hitDone: false, home: { x: RX + g.dx, z: g.z }, flash: 0, deathT: 0,
+      emats: [], mark: null, ring: null
+    };
+    c.model.traverse(o => {
+      if (o.isMesh && o.material) {
+        o.material = o.material.clone();
+        o.material.emissive = new THREE.Color(0x000000);
+        e.emats.push(o.material);
+      }
+    });
+    /* the red tell: a ring on the ground + a spike over the head */
+    const ringGeo = new THREE.RingGeometry(0.62, 0.74, 24);
+    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({
+      color: 0xd8452a, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false
+    }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03;
+    e.rig.add(ring); e.ring = ring;
+    const mark = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: new THREE.CanvasTexture(cv(64, (gg, s) => {
+        gg.clearRect(0, 0, s, s);
+        gg.fillStyle = 'rgba(226,120,80,.95)';
+        gg.beginPath(); gg.moveTo(s * 0.5, s * 0.08); gg.lineTo(s * 0.62, s * 0.44); gg.lineTo(s * 0.38, s * 0.44); gg.closePath(); gg.fill();
+        gg.beginPath(); gg.arc(s * 0.5, s * 0.72, s * 0.09, 0, 7); gg.fill();
+      })),
+      transparent: true, opacity: 0, depthWrite: false
+    }));
+    mark.scale.set(0.26, 0.26, 1); mark.position.y = 2.3;
+    e.rig.add(mark); e.mark = mark;
+    raid.enemies.push(e);
+  }
+
+  /* two of the crew, waiting by the boat */
+  if (A.rogue) {
+    const c1 = spawnChar(A.rogue, { x: RX - 13.6, z: -9.6, ry: 0.7, h: 1.72, tint: 0x9fb0c2 });
+    raid.crew.push({ ...c1, role: 'traitor', t: 0 });
+  }
+  if (A.rogue) {
+    const c2 = spawnChar(A.rogue, { x: RX - 14.6, z: -8.2, ry: 0.9, h: 1.68, tint: 0x77828f });
+    raid.crew.push({ ...c2, role: 'rower', t: 0 });
+  }
+
+  /* three villagers, unarmed */
+  if (A.rogue) {
+    const spots = [[-9.0, 0.4], [3.0, 3.6], [6.6, -2.6]];
+    for (let i = 0; i < spots.length; i++) {
+      const v = spawnChar(A.rogue, {
+        x: RX + spots[i][0], z: spots[i][1], ry: rnd(0, 6), h: 1.56 + rnd(-0.05, 0.05), tint: 0xd8e0e8
+      });
+      raid.villagers.push({ ...v, home: { x: RX + spots[i][0], z: spots[i][1] }, state: 'idle', t: rnd(0, 3), speed: rnd(1.5, 2.0), panic: 0 });
+    }
+  }
+}
+
+function loadRaid() {
+  if (raid.assetsPromise) return raid.assetsPromise;
+  raid.assetsPromise = Promise.all([
+    load('../cast/Knight.glb'),
+    load('../cast/Rogue.glb').catch(() => null)
+  ]).then(([kn, ro]) => {
+    raid.assets = { knight: kn, rogue: ro };
+    buildRaid();
+    buildActors();
+    raid.ready = true;
+    return raid;
+  });
+  return raid.assetsPromise;
+}
+
+/* ------------------------------------------------------------ the crossing */
+let sailDone = false, sailReady = false;
+function startSail() {
+  if (raid.phase !== 'none') return;
+  raid.phase = 'sail';
+  elTalk.classList.remove('on');
+  elObj.classList.add('off');
+  elSail.classList.add('on');
+  if (!audioCtx) startAudio();
+  const beats = [
+    ['غرب.', 700],
+    ['ساعتين على المجداف. ومحدش في المركب اتكلم.', 2500],
+    ['سكوجفيك قدامنا.', 5100]
+  ];
+  for (const [txt, at] of beats) {
+    setTimeout(() => {
+      elSailTx.classList.remove('on');
+      setTimeout(() => { elSailTx.textContent = txt; elSailTx.classList.add('on'); }, 260);
+    }, at);
+  }
+  loadRaid().catch(() => { elSailTx.textContent = 'مش قادر يحمّل'; });
+  setTimeout(() => { sailDone = true; tryEnterRaid(); }, 6600);
+  const check = setInterval(() => { if (raid.ready) { sailReady = true; clearInterval(check); tryEnterRaid(); } }, 250);
+}
+function tryEnterRaid() {
+  if (!sailDone || !sailReady || raid.entered) return;
+  raid.entered = true;
+  enterRaid();
+}
+function enterRaid() {
+  elSail.classList.remove('on');
+  setTimeout(() => { elSail.style.display = 'none'; }, 1200);
+
+  heroRig.position.set(RX - 10.6, 0, -8.4);
+  heroYaw = Math.PI / 2;
+  camYaw = -Math.PI / 2;
+  camPitch = 0.31; camDist = 7.6;
+  raid.on = true;
+  raid.intro = true; raid.introT = 0;
+  hero.hp = hero.maxHp;
+  /* the sky set-pieces travel with him, so the sea west of Nordvik reads the same */
+  moonDisc.position.x += RX;
+  for (const sp of fogBanks) sp.position.x += RX;
+  elPhp.classList.add('on');
+  elObj.classList.remove('off');
+  elObj.querySelector('.txt').textContent = 'القرية قصادك — الحراس تلاتة';
+  setTimeout(() => { elActs.classList.add('on'); }, 900);
+  setTimeout(() => { if (raid.on && !raid.won) elObj.classList.add('off'); }, 6000);
+  sfx('thud');
+}
+
+/* ------------------------------------------------------------------ combat */
+function nearestEnemy(maxD) {
+  let best = null, bd = maxD || 99;
+  for (const e of raid.enemies) {
+    if (e.dead) continue;
+    const d = Math.hypot(e.rig.position.x - heroRig.position.x, e.rig.position.z - heroRig.position.z);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function heroFacingEnemy(e) {
+  const dx = e.rig.position.x - heroRig.position.x, dz = e.rig.position.z - heroRig.position.z;
+  const l = Math.hypot(dx, dz) || 1;
+  return (Math.sin(heroYaw) * dx + Math.cos(heroYaw) * dz) / l > 0.1;
+}
+
+/* a bright arc that reads as the swing at phone size */
+const arcMat = new THREE.MeshBasicMaterial({
+  color: 0xdfeaf6, transparent: true, opacity: 0, blending: THREE.AdditiveBlending,
+  depthWrite: false, side: THREE.DoubleSide
+});
+const heroArc = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.05, 4, 22, Math.PI * 0.95), arcMat);
+heroArc.rotation.set(-Math.PI / 2, 0, 0);
+heroArc.position.set(0, 1.0, 0.55);
+heroArc.visible = false;
+heroRig.add(heroArc);
+const enemyArc = heroArc.clone();
+enemyArc.material = arcMat.clone();
+enemyArc.visible = false;
+
+function swingArc(mesh, holder, heavy) {
+  mesh.visible = true;
+  mesh.material.opacity = heavy ? 0.85 : 0.6;
+  mesh.scale.setScalar(heavy ? 1.25 : 1.0);
+}
+
+function heroAttack(kind) {
+  if (!raid.on || raid.choice || hero.dead || raid.cine) return;
+  if (hero.cd > 0 || hero.stagger > 0 || raid.won) return;
+  const heavy = kind === 'heavy';
+  hero.atk = { heavy, t: 0, dur: heavy ? 0.66 : 0.40, hitAt: heavy ? 0.34 : 0.17, dmg: heavy ? 27 : 12, reach: heavy ? 2.1 : 1.75, done: false };
+  hero.cd = heavy ? 1.15 : 0.5;
+  const e = nearestEnemy(3.4);
+  if (e) {
+    heroYaw = Math.atan2(e.rig.position.x - heroRig.position.x, e.rig.position.z - heroRig.position.z);
+    heroRig.rotation.y = heroYaw;
+  }
+  sfx(heavy ? 'heavy' : 'swing');
+}
+
+function damageHero(n, from) {
+  if (hero.dead) return;
+  hero.hp = Math.max(0, hero.hp - n);
+  hero.hurt = 1;
+  shake = Math.min(0.5, shake + 0.16);
+  elPhpI.style.transform = `scaleX(${hero.hp / hero.maxHp})`;
+  if (hero.hp <= 0) {
+    hero.dead = true;
+    setTimeout(heroDeath, 700);
+  }
+}
+
+function heroDeath() {
+  elActs.classList.remove('on');
+  elEndT.textContent = 'الرمل خدك';
+  elEndC.textContent = 'الغارة فشلت قبل ما تبدأ.';
+  elEndCh.textContent = '';
+  elEndH.textContent = '';
+  elEndN.textContent = '';
+  elEnd.classList.add('on');
+  setFlag('raid_end', 'dead');
+}
+
+/* --------------------------------------------------------------- villagers */
+function villagerTick(v, dt, t) {
+  const dx = v.rig.position.x - heroRig.position.x;
+  const dz = v.rig.position.z - heroRig.position.z;
+  const dist = Math.hypot(dx, dz);
+  let target = null;
+  if (v.panic > 0) {
+    const l = Math.hypot(dx, dz) || 1;
+    target = { x: v.rig.position.x + (dx / l) * 3, z: v.rig.position.z + (dz / l) * 3 };
+  } else if (dist < 3.2 && raid.on) {
+    v.panic = 3.0;
+  }
+  if (target) {
+    const tx = target.x - v.rig.position.x, tz = target.z - v.rig.position.z;
+    const l = Math.hypot(tx, tz);
+    if (l > 0.05) {
+      v.rig.position.x += (tx / l) * v.speed * dt;
+      v.rig.position.z += (tz / l) * v.speed * dt;
+      v.rig.rotation.y = Math.atan2(tx, tz);
+      v.walkW = approach(v.walkW, 1, dt * 6);
+    }
+    v.panic -= dt;
+  } else {
+    v.t -= dt;
+    if (v.t < 0) { v.t = rnd(2, 5); v.turn = rnd(-1.2, 1.2); }
+    if (v.turn) v.rig.rotation.y += v.turn * dt * 0.6;
+    v.walkW = approach(v.walkW, 0, dt * 4);
+  }
+  /* keep them on the beach */
+  v.rig.position.x = Math.max(RX - 15, Math.min(RX + 14, v.rig.position.x));
+  v.rig.position.z = Math.max(-12, Math.min(12, v.rig.position.z));
+  v.walk.setEffectiveWeight(v.walkW);
+  v.idle.setEffectiveWeight(1 - v.walkW);
+  v.mixer.update(dt);
+}
+
+/* ------------------------------------------------------------------ enemy */
+function updateEnemy(e, dt, t) {
+  if (e.dead) {
+    e.deathT += dt;
+    const k = Math.min(1, e.deathT / 0.75);
+    e.pivot.rotation.x = -Math.PI * 0.5 * ease(k);
+    e.rig.position.y = -0.12 * ease(k);
+    e.mixer.update(dt);
+    return;
+  }
+  const dx = heroRig.position.x - e.rig.position.x;
+  const dz = heroRig.position.z - e.rig.position.z;
+  const dist = Math.hypot(dx, dz);
+  const wantYaw = Math.atan2(dx, dz);
+  const face = (rate) => {
+    let d = wantYaw - e.rig.rotation.y;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    e.rig.rotation.y += d * Math.min(1, dt * rate);
+  };
+  const moving = { v: 0 };
+  const pose = e.pose;
+
+  /* the red tell fades in during wind-up and out after the blow */
+  const tell = e.state === 'windup' ? Math.min(1, e.t / 0.55) : 0;
+  for (const m of e.emats) m.emissive.setRGB(0.5 * tell, 0.06 * tell, 0.02 * tell);
+  e.ring.material.opacity = tell * 0.7;
+  e.ring.scale.setScalar(0.8 + tell * 0.55);
+  e.mark.material.opacity = tell * 0.7;
+  e.mark.position.y = 2.35 + Math.sin(t * 9) * 0.04;
+  e.flash = Math.max(0, e.flash - dt * 5);
+
+  if (e.state === 'idle') {
+    face(1.6);
+    pose.armR = approach(pose.armR, 0, dt * 6);
+    pose.armL = approach(pose.armL, 0, dt * 6);
+    if (raid.engaged === e && dist < 12 && !hero.dead && !raid.choice) { e.state = 'chase'; e.t = 0; }
+  } else if (e.state === 'chase') {
+    face(5);
+    pose.armR = approach(pose.armR, 0.35, dt * 6);
+    pose.armL = approach(pose.armL, 0.12, dt * 6);
+    if (dist > 1.85) {
+      const l = dist || 1;
+      e.rig.position.x += (dx / l) * 1.55 * dt;
+      e.rig.position.z += (dz / l) * 1.55 * dt;
+      moving.v = 1;
+    } else { e.state = 'windup'; e.t = 0; }
+    if (hero.dead) { e.state = 'idle'; }
+  } else if (e.state === 'windup') {
+    e.t += dt;
+    face(2.2);
+    const k = Math.min(1, e.t / 0.7);
+    pose.armR = 2.35 * ease(k);
+    pose.armL = 0.45 * ease(k);
+    pose.chest = -0.1 * ease(k);
+    if (e.t >= 0.7) { e.state = 'strike'; e.t = 0; e.hitDone = false; sfx('swing'); }
+  } else if (e.state === 'strike') {
+    e.t += dt;
+    const k = Math.min(1, e.t / 0.16);
+    pose.armR = 2.35 - 3.5 * k;
+    pose.chest = 0.16 * k;
+    if (!e.hitDone && e.t > 0.08) {
+      e.hitDone = true;
+      if (dist < 2.35) {
+        const blocked = hero.blocking && heroFacingEnemy(e);
+        if (blocked) {
+          damageHero(2, e);
+          hero.stagger = 0.22;
+          sfx('clang');
+          shake = Math.min(0.6, shake + 0.22);
+          e.state = 'stagger'; e.t = 0;
+          pose.armR = 0.9;
+        } else {
+          damageHero(e.dmg, e);
+          sfx('hit');
+          const l = dist || 1;
+          heroRig.position.x += (dx / l) * 0.34;
+          heroRig.position.z += (dz / l) * 0.34;
+        }
+      }
+    }
+    if (e.state === 'strike' && e.t > 0.34) { e.state = 'recover'; e.t = 0; }
+  } else if (e.state === 'recover') {
+    e.t += dt;
+    pose.armR = approach(pose.armR, 0.3, dt * 5);
+    pose.chest = approach(pose.chest, 0, dt * 5);
+    if (e.t > 0.85) { e.state = dist < 2.6 ? 'windup' : 'chase'; e.t = 0; }
+  } else if (e.state === 'stagger') {
+    e.t += dt;
+    pose.chest = -0.3 * Math.max(0, 1 - e.t / 0.5);
+    pose.armR = approach(pose.armR, 0.4, dt * 6);
+    if (e.t > 0.55) { e.state = 'chase'; e.t = 0; }
+  }
+
+  pose.dirty = Math.abs(pose.armR) + Math.abs(pose.armL) + Math.abs(pose.chest) + Math.abs(pose.spine) > 0.004;
+  e.walkW = approach(e.walkW, moving.v, dt * 7);
+  e.walk.setEffectiveWeight(e.walkW);
+  e.idle.setEffectiveWeight(1 - e.walkW);
+  e.walk.timeScale = 1.15;
+  e.mixer.update(dt);
+  applyPose(e);
+}
+
+function hitEnemy(e, dmg, heavy) {
+  e.hp = Math.max(0, e.hp - dmg);
+  e.flash = 1;
+  if (e.state !== 'strike') { e.state = 'stagger'; e.t = 0; }
+  sfx('hit');
+  shake = Math.min(0.55, shake + (heavy ? 0.22 : 0.12));
+  if (e.hp <= 0) {
+    e.dead = true; e.deathT = 0; e.state = 'dead';
+    sfx('thud');
+    elEhp.classList.remove('on');
+    raid.engaged = null;
+    const left = raid.enemies.filter(x => !x.dead).length;
+    if (left === 0) setTimeout(openChoice, 900);
+    else setTimeout(() => {
+      raid.engaged = nearestEnemy(20);
+      if (raid.engaged) raid.engaged.state = 'chase';
+    }, 600);
+  }
+}
+
+/* ---------------------------------------------------------------- choices */
+function openChoice() {
+  if (raid.choice || raid.won) return;
+  raid.won = true;
+  elActs.classList.remove('on');
+  elEhp.classList.remove('on');
+  elChoice.classList.add('on');
+  elObj.classList.add('off');
+}
+
+function resolveChoice(kind) {
+  if (raid.choice) return;
+  raid.choice = kind;
+  setFlag('raid_choice', kind);
+  setFlag('raid_end', kind);
+  elChoice.classList.remove('on');
+
+  if (kind === 'silver') {
+    raid.lid.rotation.x = -1.15;
+    raid.silverGlow.intensity = 2.4;
+    raid.silver.position.y = 0.66;
+    sfx('clang');
+    /* the crew come up and take it */
+    setTimeout(() => {
+      for (const c of raid.crew) {
+        c.rig.position.x = RX + 0.2;
+        c.rig.position.z = -0.4 + rnd(-0.6, 0.6);
+        c.rig.rotation.y = Math.PI;
+      }
+    }, 400);
+  } else {
+    /* burn it */
+    sfx('fire');
+    for (let i = 0; i < raid.huts.length; i++) {
+      const h = raid.huts[i];
+      setTimeout(() => igniteHut(h, i), i * 260);
+    }
+    for (const v of raid.villagers) { v.panic = 9; v.speed = 2.5; }
+    setTimeout(() => { for (const c of raid.crew) { c.rig.rotation.y = Math.PI * 0.9; } }, 300);
+  }
+  setTimeout(hintBeat, 1900);
+}
+
+function igniteHut(h, i) {
+  const fl = [];
+  const base = h.userData.h || 1.8;
+  for (let k = 0; k < 3; k++) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.7), new THREE.MeshBasicMaterial({
+      map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9
+    }));
+    f.position.set(rnd(-0.7, 0.7), base * 0.7, rnd(-0.6, 0.6));
+    f.rotation.y = rnd(0, 3);
+    h.add(f); fl.push(f);
+  }
+  const li = new THREE.PointLight(0xff7a2a, 0, 13, 1.8);
+  li.position.set(0, base + 0.4, 0);
+  h.add(li);
+  raid.fires.push({ fl, li, t: 0 });
+  sfx('fire');
+}
+
+/* ------------------------------------------------------------- the hint */
+function hintBeat() {
+  const c = raid.crew.find(x => x.role === 'traitor');
+  if (!c) { setTimeout(showEnd, 400); return; }
+  raid.cine = { t: 0, dur: 3.4 };
+  /* he walks down to the water and lifts a light toward the sea */
+  c.rig.position.set(RX - 12.2, 0, -11.0);
+  c.rig.rotation.y = Math.PI;
+  const lamp = new THREE.PointLight(0xffb066, 0, 6, 2);
+  lamp.position.set(RX - 12.2, 1.55, -11.2);
+  scene.add(lamp);
+  raid.hintLight = lamp;
+  raid.hintT = 0;
+  setTimeout(showEnd, 3400);
+}
+
+function showEnd() {
+  const kind = raid.choice;
+  if (kind === 'silver') {
+    elEndT.textContent = 'الفضة';
+    elEndC.textContent = 'رجعت بالفضة. القرية فضلت واقفة، وأهلها فضلوا عايشين.';
+  } else if (kind === 'fire') {
+    elEndT.textContent = 'النار';
+    elEndC.textContent = 'حرّقتها. الفضة سيحت في النار، ومحدش فضل يشهد عليك.';
+  } else {
+    elEndT.textContent = 'الغارة';
+    elEndC.textContent = 'خلصت الغارة.';
+  }
+  elEndCh.textContent = 'الفصل التاني: غارة سكوجفيك';
+  elEndH.textContent = 'وفي المركب، واحد من طاقمك ماكانش بيبص على القرية. كان بيبص على البحر.';
+  elEndN.textContent = 'الفصل التالت: الخيانة — قريب';
+  elEnd.classList.add('on');
+  elPhp.classList.remove('on');
+}
+
+/* ------------------------------------------------------------------- tick */
+function raidTick(dt, t) {
+  raid.ticks = (raid.ticks || 0) + 1; raid.lastDt = dt;
+  if (!raid.on) return;
+
+  /* the camera does two set-pieces: the arrival and the last shot */
+  if (raid.intro) {
+    raid.introT += dt;
+    const p = Math.min(1, raid.introT / 3.2);
+    const e = ease(p);
+    const from = new THREE.Vector3(RX - 19, 6.2, -6.5);
+    const to = new THREE.Vector3(RX - 17.5, 2.2, -8.0);
+    camera.position.lerpVectors(from, to, e);
+    const look = new THREE.Vector3(RX + 2.5, 1.4, -1.0);
+    const look0 = new THREE.Vector3(RX - 4, 2.2, -8.0);
+    camera.lookAt(look0.lerp(look, e));
+    if (p >= 1) raid.intro = false;
+  } else if (raid.cine) {
+    raid.cine.t += dt;
+    const look = new THREE.Vector3(RX - 12.2, 1.35, -11.0);
+    const want = new THREE.Vector3(RX - 12.2 + 3.6, 1.9, -7.4);
+    camera.position.lerp(want, 1 - Math.pow(0.02, dt));
+    camera.lookAt(look);
+    if (raid.cine.t > raid.cine.dur) raid.cine = null;
+  }
+
+  /* hero attack */
+  hero.cd = Math.max(0, hero.cd - dt);
+  hero.stagger = Math.max(0, hero.stagger - dt);
+  hero.hurt = Math.max(0, hero.hurt - dt * 2.2);
+  elHurt.style.opacity = hero.hurt * 0.75;
+  shake = Math.max(0, shake - dt * 1.6);
+  if (shake > 0.001) {
+    camera.position.x += (Math.random() - 0.5) * shake * 0.35;
+    camera.position.y += (Math.random() - 0.5) * shake * 0.3;
+  }
+  if (hero.atk) {
+    const a = hero.atk;
+    a.t += dt;
+    if (!a.done && a.t >= a.hitAt) {
+      a.done = true;
+      swingArc(heroArc, heroRig, a.heavy);
+      for (const e of raid.enemies) {
+        if (e.dead) continue;
+        const dx = e.rig.position.x - heroRig.position.x, dz = e.rig.position.z - heroRig.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d > a.reach) continue;
+        const dot = (Math.sin(heroYaw) * dx + Math.cos(heroYaw) * dz) / (d || 1);
+        if (dot < 0.42) continue;
+        hitEnemy(e, a.dmg, a.heavy);
+      }
+    }
+    if (a.t > a.dur) hero.atk = null;
+  }
+  arcMat.opacity = Math.max(0, arcMat.opacity - dt * 4.5);
+  heroArc.visible = arcMat.opacity > 0.01;
+  if (heroArc.visible) heroArc.rotation.z -= dt * 9;
+
+  /* engagement: one raider at a time */
+  if (!raid.engaged && !raid.won) {
+    const n = nearestEnemy(20);
+    if (n && Math.hypot(n.rig.position.x - heroRig.position.x, n.rig.position.z - heroRig.position.z) < 13) {
+      raid.engaged = n; n.state = 'chase';
+    }
+  }
+  if (raid.engaged && raid.engaged.dead) raid.engaged = null;
+
+  for (const e of raid.enemies) updateEnemy(e, dt, t);
+  for (const v of raid.villagers) villagerTick(v, dt, t);
+  for (const c of raid.crew) { c.mixer.update(dt); }
+
+  /* enemy health read-out */
+  const eng = raid.engaged;
+  if (eng && !eng.dead && !raid.won && raid.on) {
+    elEhp.classList.add('on');
+    elEhpI.style.transform = `scaleX(${eng.hp / eng.maxHp})`;
+    elEhpN.textContent = eng.dmg > 14 ? 'حارس البوابة' : 'غزاة سكوجفيك';
+  } else if (!eng) {
+    elEhp.classList.remove('on');
+  }
+
+  /* fire flicker */
+  if (raid.fire) {
+    for (let i = 0; i < raid.fire.length; i++) {
+      const f = raid.fire[i];
+      const s = 0.9 + Math.sin(t * (8 + i) + i) * 0.12;
+      f.scale.set(s, 0.94 + Math.sin(t * (10 + i * 2)) * 0.16, 1);
+    }
+    raid.fireLight.intensity = 5.2 + Math.sin(t * 12.1) * 0.7 + Math.sin(t * 21.3) * 0.4;
+  }
+  if (raid.moonStreak) {
+    raid.moonStreak.material.opacity = 0.22 + Math.sin(t * 0.8) * 0.04;
+    raid.moonStreak2.material.opacity = 0.13 + Math.sin(t * 1.3 + 1) * 0.03;
+    raid.fireStreak.material.opacity = 0.1 + Math.sin(t * 6.1) * 0.04;
+  }
+  for (const tc of raid.torches) {
+    tc.fl.scale.set(1, 0.9 + Math.sin(t * 11 + tc.g.position.x) * 0.15, 1);
+    tc.li.intensity = 2.4 + Math.sin(t * 13 + tc.g.position.z) * 0.5;
+  }
+  for (const fr of raid.fires) {
+    fr.t += dt;
+    for (let i = 0; i < fr.fl.length; i++) {
+      const f = fr.fl[i];
+      f.scale.set(1 + Math.sin(t * (7 + i) + i) * 0.14, 1.1 + Math.sin(t * (9 + i * 2)) * 0.22, 1);
+      f.position.y = 1.3 + Math.sin(t * (5 + i)) * 0.1;
+    }
+    fr.li.intensity = Math.min(7, fr.li.intensity + dt * 4) * (0.85 + Math.sin(t * 14 + fr.t) * 0.15);
+  }
+
+  /* the lamp on the shore: three pulses toward the sea */
+  if (raid.hintLight) {
+    raid.hintT += dt;
+    const k = raid.hintT;
+    const pulse = Math.max(0, Math.sin(k * 3.4));
+    raid.hintLight.intensity = (k > 0.8 ? pulse * 5.5 : 0);
+    const c = raid.crew.find(x => x.role === 'traitor');
+    if (c) {
+      c.pose.armR = approach(c.pose.armR, k > 0.5 ? 2.2 : 0, dt * 4);
+      c.pose.dirty = Math.abs(c.pose.armR) > 0.01;
+      applyPose(c);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ wiring */
+const elAL = document.getElementById('aL');
+const elAH = document.getElementById('aH');
+const elAB = document.getElementById('aB');
+elAL.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); heroAttack('light'); });
+elAH.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); heroAttack('heavy'); });
+const blockOn = e => { e.stopPropagation(); e.preventDefault(); hero.blocking = true; elAB.classList.add('on'); };
+const blockOff = e => { hero.blocking = false; elAB.classList.remove('on'); };
+elAB.addEventListener('pointerdown', blockOn);
+elAB.addEventListener('pointerup', blockOff);
+elAB.addEventListener('pointercancel', blockOff);
+elAB.addEventListener('pointerleave', blockOff);
+
+document.getElementById('cSilver').addEventListener('click', () => resolveChoice('silver'));
+document.getElementById('cBurn').addEventListener('click', () => resolveChoice('fire'));
+document.getElementById('again').addEventListener('click', () => location.reload());
+
 /* --------------------------------------------------------- debug / verify */
 window.__game = {
   ready: () => heroReady && volvaReady,
@@ -1258,7 +2514,36 @@ window.__game = {
   unfreeze: () => { introFrozen = false; },
   y: () => +heroRig.position.y.toFixed(2),
   dist: () => +Math.hypot(heroRig.position.x - volvaRig.position.x, heroRig.position.z - volvaRig.position.z).toFixed(2),
-  teleport: (x, z) => { heroRig.position.set(x, 0, z); }
+  teleport: (x, z) => { heroRig.position.set(x, 0, z); },
+  raid: raid, heroState: hero, flags: () => flags,
+  sail: () => startSail(),
+  raidOn: () => raid.on,
+  goRaid: () => { if (!raid.entered) { loadRaid().then(() => { sailDone = true; sailReady = true; enterRaid(); }); } },
+  enemies: () => raid.enemies.map(e => ({ hp: e.hp, state: e.state, dead: e.dead, x: +e.rig.position.x.toFixed(1), z: +e.rig.position.z.toFixed(1) })),
+  hurt: (n) => damageHero(n),
+  atk: (k) => heroAttack(k || 'light'),
+  block: (v) => { hero.blocking = !!v; document.getElementById('aB').classList.toggle('on', !!v); },
+  killAll: () => { for (const e of raid.enemies) { if (!e.dead) hitEnemy(e, 999, false); } },
+  choice: (k) => resolveChoice(k),
+  eng: () => (raid.engaged ? { hp: raid.engaged.hp, state: raid.engaged.state } : null),
+  choiceOpen: () => document.getElementById('choice').classList.contains('on'),
+  endOn: () => elEnd.classList.contains('on'),
+  endText: () => ({ t: elEndT.textContent, c: elEndC.textContent, h: elEndH.textContent }),
+  pose: (v) => { const e = raid.enemies[0]; if (e) { e.pose.armR = v; e.pose.dirty = true; } },
+  axis: (a) => { POSE_AXIS_R = a === 'z' ? AX.z : a === 'y' ? AX.y : a === 'negx' ? AX.x.clone().negate() : a === 'negz' ? AX.z.clone().negate() : a === 'negy' ? AX.y.clone().negate() : AX.x; },
+  cam: () => camera.position.toArray().map(v => +v.toFixed(1)),
+  camLook: () => camLook.toArray().map(v => +v.toFixed(1)),
+  camYaw: () => +camYaw.toFixed(2),
+  step: (n, dt) => { for (let i = 0; i < (n || 1); i++) update(dt || 0.05); return raid.ticks; },
+  stick: (x, y) => { input.x = x; input.y = y; input.active = !!(x || y); },
+  walkInfo: () => ({ vel: +vel.toFixed(2), ts: +(heroWalk ? heroWalk.timeScale : 0).toFixed(2), w: +walkW.toFixed(2), stride: +strideDist.toFixed(2), nat: +naturalSpeed.toFixed(2), speed: +speed.toFixed(2), run: +runSpeed.toFixed(2), yaw: +heroYaw.toFixed(2), lean: +lean.toFixed(3) }),
+  footPos: () => { const f = heroChar && heroChar.bones && heroChar.bones.handR ? null : null; const m = heroPivot.children[0]; const b = m && (m.getObjectByName('foot.l') || m.getObjectByName('footl')); if (!b) return null; const v = new THREE.Vector3(); b.getWorldPosition(v); return [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]; },
+  bloomOff: () => { bloomOn = false; renderer.setPixelRatio(1); composer.setPixelRatio(1); },
+  ticks: () => ({ n: raid.ticks, dt: +(raid.lastDt||0).toFixed(4), introT: +(raid.introT||0).toFixed(2), on: raid.on, intro: raid.intro }),
+  raidIntro: () => raid.intro,
+  cine: () => !!raid.cine,
+  hp: () => hero.hp,
+  heroyaw: () => +heroYaw.toFixed(2)
 };
 
 tick();
