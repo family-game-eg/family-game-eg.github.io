@@ -736,7 +736,7 @@ Promise.all([load('../cast/Barbarian.glb'), load('../cast/Mage.glb')]).then(([hg
 });
 
 /* ------------------------------------------------------------------ camera */
-let camYaw = 0, camPitch = 0.16, camDist = 5.1;
+let camYaw = 0, camPitch = 0.34, camDist = 6.4;
 const camPos = new THREE.Vector3(0, 3, 11);
 const camLook = new THREE.Vector3(0, 1.2, 6.2);
 const tmpV = new THREE.Vector3();
@@ -908,11 +908,11 @@ function update(dt) {
   const cy = Math.cos(camPitch), sy = Math.sin(camPitch);
   const want = tmpV.set(
     heroRig.position.x + Math.sin(camYaw) * camDist * cy,
-    1.55 + camDist * sy + 0.55,
+    1.35 + camDist * sy + 0.35,
     heroRig.position.z + Math.cos(camYaw) * camDist * cy
   );
   camPos.lerp(want, 1 - Math.pow(0.0016, dt));
-  camLook.lerp(tmpV.set(heroRig.position.x, 1.15, heroRig.position.z), 1 - Math.pow(0.0008, dt));
+  camLook.lerp(tmpV.set(heroRig.position.x, 1.25, heroRig.position.z), 1 - Math.pow(0.0008, dt));
   if (intro) {
     if (!introFrozen) introT += dt;
     const p = Math.min(1, introT / INTRO_DUR);
