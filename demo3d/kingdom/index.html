@@ -1677,7 +1677,7 @@ function buildRaid() {
     return g;
   }
 
-  const h1 = lowHut(-9.0, -6.6, 0.3, 3.4, 2.9, 1.85);
+  const h1 = lowHut(-11.2, -2.4, 0.3, 3.4, 2.9, 1.85);
   const h2 = lowHut(4.6, -6.9, -0.22, 3.0, 2.6, 1.7);
   const h3 = lowHut(9.8, 3.0, -0.9, 3.3, 2.8, 1.8);
   const h4 = lowHut(-9.8, 4.6, 1.0, 3.0, 2.6, 1.72);
@@ -1791,7 +1791,7 @@ function buildRaid() {
 
   /* two torches on poles so the huts read at night */
   raid.torches = [];
-  for (const [dx, z] of [[-5.6, -7.2], [8.8, -4.4]]) {
+  for (const [dx, z] of [[-11.0, 1.2], [7.6, -2.4]]) {
     const g = new THREE.Group();
     g.position.set(RX + dx, 0, z); scene.add(g);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.5, 6), darkWoodMat);
@@ -1881,7 +1881,7 @@ function buildRaid() {
   }));
   for (let i = 0; i < 7; i++) {
     const pt = new THREE.Mesh(new THREE.CircleGeometry(rnd(1.4, 3.0), 18),
-      new THREE.MeshStandardMaterial({ map: snowMap, alphaMap: patchTex, color: 0x93a5b5, roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false }));
+      new THREE.MeshStandardMaterial({ map: snowMap, alphaMap: patchTex, color: 0x82939f, roughness: 0.96, transparent: true, opacity: 0.3, depthWrite: false }));
     pt.rotation.x = -Math.PI / 2;
     pt.position.set(RX + rnd(-14, 14), 0.008, rnd(-11, 11));
     pt.receiveShadow = true;
@@ -1939,11 +1939,11 @@ function buildActors() {
 
   /* two of the crew, waiting by the boat */
   if (A.rogue) {
-    const c1 = spawnChar(A.rogue, { x: RX - 13.6, z: -9.6, ry: 0.7, h: 1.72, tint: 0x9fb0c2 });
+    const c1 = spawnChar(A.rogue, { x: RX - 11.0, z: -11.6, ry: 0.4, h: 1.72, tint: 0x9fb0c2 });
     raid.crew.push({ ...c1, role: 'traitor', t: 0 });
   }
   if (A.rogue) {
-    const c2 = spawnChar(A.rogue, { x: RX - 14.6, z: -8.2, ry: 0.9, h: 1.68, tint: 0x77828f });
+    const c2 = spawnChar(A.rogue, { x: RX - 12.4, z: -11.9, ry: 0.8, h: 1.68, tint: 0x77828f });
     raid.crew.push({ ...c2, role: 'rower', t: 0 });
   }
 
@@ -2363,11 +2363,11 @@ function raidTick(dt, t) {
     raid.introT += dt;
     const p = Math.min(1, raid.introT / 3.2);
     const e = ease(p);
-    const from = new THREE.Vector3(RX - 19, 6.2, -6.5);
-    const to = new THREE.Vector3(RX - 17.5, 2.2, -8.0);
+    const from = new THREE.Vector3(RX - 24, 7.2, -16.5);
+    const to = new THREE.Vector3(RX - 17.9, 4.0, -8.6);
     camera.position.lerpVectors(from, to, e);
-    const look = new THREE.Vector3(RX + 2.5, 1.4, -1.0);
-    const look0 = new THREE.Vector3(RX - 4, 2.2, -8.0);
+    const look = new THREE.Vector3(RX - 1.5, 1.5, -3.0);
+    const look0 = new THREE.Vector3(RX - 8.0, 1.6, -6.0);
     camera.lookAt(look0.lerp(look, e));
     if (p >= 1) raid.intro = false;
   } else if (raid.cine) {
