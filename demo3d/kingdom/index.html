@@ -353,7 +353,7 @@ const darkWoodMat = new THREE.MeshStandardMaterial({
 const thatchMat = new THREE.MeshStandardMaterial({
   map: furMap, color: 0x8d7860, roughness: 0.95, metalness: 0
 });
-const snowMat = new THREE.MeshStandardMaterial({ map: snowMap, color: 0xd2dfec, roughness: 0.8, metalness: 0 });
+const snowMat = new THREE.MeshStandardMaterial({ map: snowMap, color: 0xa9bccd, roughness: 0.82, metalness: 0 });
 const ironMat = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.55, metalness: 0.8 });
 const windowMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffb066, emissiveIntensity: 0.62, roughness: 1 });
 
@@ -377,8 +377,8 @@ function roof(x, y, z, w, d, ry, mat) {
     slab.rotation.z = sgn * -Math.atan(slope);
     slab.castShadow = true; slab.receiveShadow = true;
     g.add(slab);
-    const snowSlab = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(half, half * slope) * 2 * 0.52, 0.05, d + 0.42), snowMat);
-    snowSlab.position.set(sgn * half * 0.5, half * slope * 0.5 + 0.09, 0);
+    const snowSlab = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(half, half * slope) * 2 * 0.52, 0.035, d + 0.34), snowMat);
+    snowSlab.position.set(sgn * half * 0.5, half * slope * 0.5 + 0.075, 0);
     snowSlab.rotation.z = sgn * -Math.atan(slope);
     snowSlab.receiveShadow = true;
     g.add(snowSlab);
@@ -447,7 +447,7 @@ hut(-1.2, -9.6, 0.06, 2.8, 2.4, 1.8, false);
 /* ------------------------------------------------------------------- dock */
 (function dock() {
   const g = new THREE.Group();
-  g.position.set(4.3, 0, -13.4);
+  g.position.set(2.7, 0, -13.2);
   scene.add(g);
   const plank = (w, d, x, z, ry, y) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.12, d), darkWoodMat);
@@ -845,8 +845,8 @@ const speed = 2.25;
 let heroYaw = Math.PI;
 let intro = true, introT = 0, introFrozen = false;
 const INTRO_DUR = 4.4;
-const INTRO_FROM = new THREE.Vector3(3.6, 12.2, 24.5);
-const INTRO_LOOK = new THREE.Vector3(-0.9, 1.4, -14.0);
+const INTRO_FROM = new THREE.Vector3(4.6, 15.8, 20.5);
+const INTRO_LOOK = new THREE.Vector3(-1.0, 0.2, -16.0);
 const introLook = new THREE.Vector3().copy(INTRO_LOOK);
 let walkW = 0;
 const clock = new THREE.Clock();
@@ -1013,10 +1013,10 @@ const glowCanvas = cv(128, (g, s) => {
 const glowTex = new THREE.CanvasTexture(glowCanvas);
 
 const moonDisc = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: glowTex, color: 0xd6e2f0, transparent: true, opacity: 0.55, depthWrite: false, fog: false
+  map: glowTex, color: 0xd6e2f0, transparent: true, opacity: 0.38, depthWrite: false, fog: false
 }));
 moonDisc.position.set(-18, 27, -78);
-moonDisc.scale.set(13, 13, 1);
+moonDisc.scale.set(9, 9, 1);
 scene.add(moonDisc);
 
 /* sea fog: soft banks over the water, drifting */
