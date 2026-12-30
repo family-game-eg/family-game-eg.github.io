@@ -332,14 +332,14 @@ const waterNormal = normalFrom(cv(128, (g, s) => {
 }), 1.0);
 waterNormal.repeat.set(6, 6);
 const water = new THREE.Mesh(
-  new THREE.PlaneGeometry(240, 100),
+  new THREE.PlaneGeometry(700, 700),
   new THREE.MeshStandardMaterial({
-    color: 0x101c26, roughness: 0.16, metalness: 0.75,
+    color: 0x0c151d, roughness: 0.22, metalness: 0.5,
     normalMap: waterNormal, normalScale: new THREE.Vector2(0.55, 0.55)
   })
 );
 water.rotation.x = -Math.PI / 2;
-water.position.set(0, -0.34, -64);
+water.position.set(0, -0.34, -300);
 scene.add(water);
 
 /* ------------------------------------------------------------------- huts */
@@ -845,8 +845,8 @@ const speed = 2.25;
 let heroYaw = Math.PI;
 let intro = true, introT = 0, introFrozen = false;
 const INTRO_DUR = 4.4;
-const INTRO_FROM = new THREE.Vector3(4.6, 15.8, 20.5);
-const INTRO_LOOK = new THREE.Vector3(-1.0, 0.2, -16.0);
+const INTRO_FROM = new THREE.Vector3(4.2, 15.2, 22.8);
+const INTRO_LOOK = new THREE.Vector3(-1.2, 0.9, -14.0);
 const introLook = new THREE.Vector3().copy(INTRO_LOOK);
 let walkW = 0;
 const clock = new THREE.Clock();
