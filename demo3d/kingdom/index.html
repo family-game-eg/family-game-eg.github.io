@@ -782,7 +782,8 @@ scene.add(volvaRig);
 const volvaPivot = new THREE.Group();
 volvaRig.add(volvaPivot);
 
-const WALK_YAW = 2.39;   /* the walking clip turns the body; the pivot carries the correction */
+const WALK_YAW = Math.PI;
+const FACE = Math.PI;   /* the rig's local forward is -Z; movement yaw is +Z */   /* the walking clip turns the body; the pivot carries the correction */
 let heroMixer = null, volvaMixer = null, heroIdle = null, heroWalk = null, volvaIdle = null;
 let mageGltf = null;
 let heroChar = null;
@@ -2303,18 +2304,21 @@ function resolveChoice(kind) {
 function igniteHut(h, i) {
   const fl = [];
   const base = h.userData.h || 1.8;
-  for (let k = 0; k < 3; k++) {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.7), new THREE.MeshBasicMaterial({
-      map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9
+  const wp = new THREE.Vector3(); h.getWorldPosition(wp);
+  for (let k = 0; k < 5; k++) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.5), new THREE.MeshBasicMaterial({
+      map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+      opacity: 0.95, side: THREE.DoubleSide
     }));
-    f.position.set(rnd(-0.7, 0.7), base * 0.7, rnd(-0.6, 0.6));
+    f.position.set(wp.x + rnd(-1.5, 1.5), base * (0.95 + Math.random() * 0.45), wp.z + rnd(-1.5, 1.5));
     f.rotation.y = rnd(0, 3);
-    h.add(f); fl.push(f);
+    f.renderOrder = 3;
+    scene.add(f); fl.push(f);
   }
-  const li = new THREE.PointLight(0xff7a2a, 0, 13, 1.8);
+  const li = new THREE.PointLight(0xff7a2a, 0, 17, 1.6);
   li.position.set(0, base + 0.4, 0);
   h.add(li);
-  raid.fires.push({ fl, li, t: 0 });
+  raid.fires.push({ fl, li, t: 0, y0: base * 1.15 });
   sfx('fire');
 }
 
@@ -2322,7 +2326,7 @@ function igniteHut(h, i) {
 function hintBeat() {
   const c = raid.crew.find(x => x.role === 'traitor');
   if (!c) { setTimeout(showEnd, 400); return; }
-  raid.cine = { t: 0, dur: 3.4 };
+  raid.cine = { t: 0, dur: 4.8 };
   /* he walks down to the water and lifts a light toward the sea */
   c.rig.position.set(RX - 12.2, 0, -11.0);
   c.rig.rotation.y = Math.PI;
@@ -2331,7 +2335,7 @@ function hintBeat() {
   scene.add(lamp);
   raid.hintLight = lamp;
   raid.hintT = 0;
-  setTimeout(showEnd, 3400);
+  setTimeout(showEnd, 4800);
 }
 
 function showEnd() {
@@ -2372,8 +2376,8 @@ function raidTick(dt, t) {
     if (p >= 1) raid.intro = false;
   } else if (raid.cine) {
     raid.cine.t += dt;
-    const look = new THREE.Vector3(RX - 12.2, 1.3, -11.2);
-    const want = new THREE.Vector3(RX - 8.0, 2.2, -6.6);
+    const look = new THREE.Vector3(RX - 11.9, 1.05, -10.9);
+    const want = new THREE.Vector3(RX - 8.6, 2.5, -7.4);
     if (raid.cine.t < dt * 1.5) camera.position.copy(want);
     else camera.position.lerp(want, 1 - Math.pow(0.02, dt));
     camera.lookAt(look);
@@ -2458,9 +2462,10 @@ function raidTick(dt, t) {
     for (let i = 0; i < fr.fl.length; i++) {
       const f = fr.fl[i];
       f.scale.set(1 + Math.sin(t * (7 + i) + i) * 0.14, 1.1 + Math.sin(t * (9 + i * 2)) * 0.22, 1);
-      f.position.y = 1.3 + Math.sin(t * (5 + i)) * 0.1;
+      f.position.y = fr.y0 + Math.sin(t * (5 + i)) * 0.12;
+      f.rotation.y = Math.atan2(camera.position.x - f.position.x, camera.position.z - f.position.z);
     }
-    fr.li.intensity = Math.min(7, fr.li.intensity + dt * 4) * (0.85 + Math.sin(t * 14 + fr.t) * 0.15);
+    fr.li.intensity = Math.min(12, fr.li.intensity + dt * 6) * (0.85 + Math.sin(t * 14 + fr.t) * 0.15);
   }
 
   /* the lamp on the shore: three pulses toward the sea */
