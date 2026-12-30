@@ -126,9 +126,9 @@ app.appendChild(renderer.domElement);
 
 
 const scene = new THREE.Scene();
-const SKY = 0x1e2c3d;
+const SKY = 0x28394f;
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.FogExp2(0x26384f, 0.031);
+scene.fog = new THREE.FogExp2(0x28394f, 0.034);
 
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 160);
 camera.position.set(0, 3, 11);
@@ -656,11 +656,7 @@ barrel(5.4, -2.4); barrel(-5.6, -2.6); barrel(3.9, -3.2);
     b.position.set(rnd(-40, 40), h / 2 - 0.4, rnd(-34, -22));
     scene.add(b);
   }
-  for (let i = 0; i < 6; i++) {
-    const c = new THREE.Mesh(new THREE.ConeGeometry(rnd(7, 14), rnd(9, 18), 5), m);
-    c.position.set(rnd(-70, 70), 0, rnd(-90, -55));
-    scene.add(c);
-  }
+
 })();
 
 /* ------------------------------------------------------------------- snow */
@@ -859,8 +855,8 @@ const speed = 2.25;
 let heroYaw = Math.PI;
 let intro = true, introT = 0, introFrozen = false;
 const INTRO_DUR = 4.4;
-const INTRO_FROM = new THREE.Vector3(2.2, 8.4, 15.6);
-const INTRO_LOOK = new THREE.Vector3(-0.6, 1.5, -12.5);
+const INTRO_FROM = new THREE.Vector3(2.2, 7.4, 15.2);
+const INTRO_LOOK = new THREE.Vector3(-0.6, 0.6, -11.0);
 const introLook = new THREE.Vector3().copy(INTRO_LOOK);
 let walkW = 0;
 const clock = new THREE.Clock();
