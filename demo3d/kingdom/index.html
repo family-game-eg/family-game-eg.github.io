@@ -119,15 +119,15 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'h
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.18;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 app.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const SKY = 0x121a24;
+const SKY = 0x1e2c3d;
 scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.FogExp2(0x141d27, 0.028);
+scene.fog = new THREE.FogExp2(0x22334a, 0.026);
 
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 160);
 camera.position.set(0, 3, 11);
@@ -278,10 +278,10 @@ const dotCanvas = cv(32, (g, s) => {
 const dotTex = new THREE.CanvasTexture(dotCanvas);
 
 /* ------------------------------------------------------------------ lights */
-const hemi = new THREE.HemisphereLight(0x39506e, 0x14100c, 0.55);
+const hemi = new THREE.HemisphereLight(0x5c7ea6, 0x1a1712, 0.95);
 scene.add(hemi);
 
-const moon = new THREE.DirectionalLight(0xa8c2e0, 1.15);
+const moon = new THREE.DirectionalLight(0xbcd2ea, 1.65);
 moon.position.set(-9, 13, 7);
 moon.castShadow = true;
 moon.shadow.mapSize.set(1024, 1024);
@@ -293,14 +293,14 @@ moon.shadow.normalBias = 0.02;
 scene.add(moon);
 scene.add(moon.target);
 
-const rim = new THREE.DirectionalLight(0x6f8fbe, 0.5);
+const rim = new THREE.DirectionalLight(0x82a6d4, 0.75);
 rim.position.set(6, 5, -12);
 scene.add(rim);
 
 /* ------------------------------------------------------------------ ground */
 const groundMat = new THREE.MeshStandardMaterial({
   map: stoneMap, normalMap: stoneNormal, normalScale: new THREE.Vector2(0.7, 0.7),
-  color: 0x8e959c, roughness: 0.72, metalness: 0.06
+  color: 0xa3abb4, roughness: 0.66, metalness: 0.07
 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 40, 1, 1), groundMat);
 ground.rotation.x = -Math.PI / 2;
@@ -345,17 +345,17 @@ scene.add(water);
 /* ------------------------------------------------------------------- huts */
 const woodMat = new THREE.MeshStandardMaterial({
   map: woodMap, normalMap: woodNormal, normalScale: new THREE.Vector2(1.1, 1.1),
-  color: 0x9d7f5f, roughness: 0.85, metalness: 0.02
+  color: 0xd6b791, roughness: 0.85, metalness: 0.02
 });
 const darkWoodMat = new THREE.MeshStandardMaterial({
-  map: woodMap, normalMap: woodNormal, color: 0x6a5540, roughness: 0.9, metalness: 0.02
+  map: woodMap, normalMap: woodNormal, color: 0xa98a67, roughness: 0.9, metalness: 0.02
 });
 const thatchMat = new THREE.MeshStandardMaterial({
-  map: furMap, color: 0x6d5a42, roughness: 0.95, metalness: 0
+  map: furMap, color: 0x8d7860, roughness: 0.95, metalness: 0
 });
-const snowMat = new THREE.MeshStandardMaterial({ map: snowMap, color: 0xa9b8c6, roughness: 0.85, metalness: 0 });
+const snowMat = new THREE.MeshStandardMaterial({ map: snowMap, color: 0xd2dfec, roughness: 0.8, metalness: 0 });
 const ironMat = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.55, metalness: 0.8 });
-const windowMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xff9a3c, emissiveIntensity: 1.35, roughness: 1 });
+const windowMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, emissive: 0xffb066, emissiveIntensity: 0.62, roughness: 1 });
 
 const casters = [];
 function box(w, h, d, mat, x, y, z, ry) {
@@ -657,7 +657,7 @@ for (let i = 0; i < SNOW; i++) {
 }
 snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
 const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({
-  size: 0.06, map: dotTex, color: 0xdbe7f2, transparent: true, opacity: 0.75, depthWrite: false
+  size: 0.042, map: dotTex, color: 0xdbe7f2, transparent: true, opacity: 0.45, depthWrite: false
 }));
 scene.add(snow);
 
@@ -951,7 +951,7 @@ function update(dt) {
     sp[i * 3 + 1] -= snowVel[i] * dt;
     sp[i * 3] += Math.sin(t * 0.6 + i) * dt * 0.16;
     if (sp[i * 3 + 1] < -0.2) {
-      sp[i * 3 + 1] = 11 + Math.random() * 2;
+      sp[i * 3 + 1] = 7.5 + Math.random() * 2;
       sp[i * 3] = heroRig.position.x + rnd(-16, 16);
       sp[i * 3 + 2] = heroRig.position.z + rnd(-16, 12);
     }
@@ -974,8 +974,8 @@ function groundY(x, z) {
   if (d > 5.8) return 0;
   return 1.15 * (1 - (d - 4.0) / 1.8);
 }
-const rise = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 5.9, 1.15, 26, 1), new THREE.MeshStandardMaterial({
-  map: stoneMap, normalMap: stoneNormal, color: 0x79808a, roughness: 0.86, metalness: 0.04
+const rise = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 5.4, 1.15, 26, 1), new THREE.MeshStandardMaterial({
+  map: stoneMap, normalMap: stoneNormal, color: 0x8b929b, roughness: 0.84, metalness: 0.04
 }));
 rise.position.set(0, 0.575, 8.6);
 rise.receiveShadow = true; rise.castShadow = true;
@@ -983,6 +983,7 @@ scene.add(rise);
 const riseSnow = new THREE.Mesh(new THREE.CylinderGeometry(3.85, 3.95, 0.06, 26, 1), snowMat);
 riseSnow.position.set(0, 1.16, 8.6);
 riseSnow.receiveShadow = true;
+riseSnow.visible = false;
 scene.add(riseSnow);
 for (let i = 0; i < 7; i++) {
   const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rnd(0.14, 0.34), 0), new THREE.MeshStandardMaterial({
@@ -1007,10 +1008,10 @@ const glowCanvas = cv(128, (g, s) => {
 const glowTex = new THREE.CanvasTexture(glowCanvas);
 
 const moonDisc = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: glowTex, color: 0xd6e2f0, transparent: true, opacity: 0.85, depthWrite: false, fog: false
+  map: glowTex, color: 0xd6e2f0, transparent: true, opacity: 0.55, depthWrite: false, fog: false
 }));
 moonDisc.position.set(-18, 27, -78);
-moonDisc.scale.set(22, 22, 1);
+moonDisc.scale.set(13, 13, 1);
 scene.add(moonDisc);
 
 /* sea fog: soft banks over the water, drifting */
