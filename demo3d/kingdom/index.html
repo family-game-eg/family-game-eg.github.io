@@ -327,6 +327,33 @@ const stoneCanvas = cv(256, (g, s) => {
 const stoneMap = tex(stoneCanvas, 8, 8);
 const stoneNormal = normalFrom(stoneCanvas, 1.1); stoneNormal.repeat.set(8, 8);
 
+/* fine grit: dense small gravel, wet patches, faint joints - reads as ground, not as fog */
+function gritPair(repeat, tint) {
+  const c = cv(512, (g, s) => {
+    g.fillStyle = tint; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 14000; i++) {
+      const v = 40 + Math.floor(rnd(-22, 34));
+      g.fillStyle = `rgba(${v},${v + 3},${v + 7},${rnd(0.22, 0.6)})`;
+      g.beginPath(); g.arc(rnd(0, s), rnd(0, s), rnd(0.5, 2.0), 0, 7); g.fill();
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = rnd(0, s), y = rnd(0, s), r = rnd(7, 16);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, `rgba(20,24,29,${rnd(0.04, 0.07)})`);
+      gr.addColorStop(1, 'rgba(20,24,29,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 110; i++) {
+      g.strokeStyle = `rgba(14,17,21,${rnd(0.10, 0.22)})`;
+      g.lineWidth = 1;
+      const x = rnd(0, s), y = rnd(0, s), a = rnd(0, 6.3), l = rnd(6, 18);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+  });
+  const map = tex(c, repeat, repeat);
+  const nrm = normalFrom(c, 1.9); nrm.repeat.set(repeat, repeat);
+  return { map, normal: nrm };
+}
 /* snow / ash ground overlay */
 const snowCanvas = cv(128, (g, s) => {
   g.fillStyle = '#c9d3dd'; g.fillRect(0, 0, s, s);
@@ -404,8 +431,9 @@ rim.position.set(6, 5, -12);
 scene.add(rim);
 
 /* ------------------------------------------------------------------ ground */
+const gritV = gritPair(15, '#2b3037');
 const groundMat = new THREE.MeshStandardMaterial({
-  map: stoneMap, normalMap: stoneNormal, normalScale: new THREE.Vector2(0.7, 0.7),
+  map: gritV.map, normalMap: gritV.normal, normalScale: new THREE.Vector2(0.42, 0.42),
   color: 0xa3abb4, roughness: 0.66, metalness: 0.07
 });
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 40, 1, 1), groundMat);
@@ -1621,11 +1649,11 @@ function buildRaid() {
       g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
     }
   });
-  const sandMap = tex(sandCanvas, 7, 7);
-  const sandNormal = normalFrom(sandCanvas, 0.9); sandNormal.repeat.set(7, 7);
+  const gritR = gritPair(17, '#2c3138');
+  const sandMap = gritR.map, sandNormal = gritR.normal;
 
   const groundR = new THREE.Mesh(new THREE.PlaneGeometry(112, 74), new THREE.MeshStandardMaterial({
-    map: sandMap, normalMap: sandNormal, normalScale: new THREE.Vector2(0.6, 0.6),
+    map: sandMap, normalMap: sandNormal, normalScale: new THREE.Vector2(0.5, 0.5),
     color: 0x9aa2ab, roughness: 0.74, metalness: 0.05
   }));
   groundR.rotation.x = -Math.PI / 2;
@@ -2374,7 +2402,7 @@ function raidTick(dt, t) {
     const look0 = new THREE.Vector3(RX - 7.0, 2.6, -8.4);
     camera.lookAt(look0.lerp(look, e));
     if (p >= 1) raid.intro = false;
-  } else if (raid.cine) {
+  } else if (raid.cine && !raid.noCine) {
     raid.cine.t += dt;
     const look = new THREE.Vector3(RX - 11.9, 1.05, -10.9);
     const want = new THREE.Vector3(RX - 8.6, 2.5, -7.4);
@@ -2529,6 +2557,7 @@ window.__game = {
   hurt: (n) => damageHero(n),
   atk: (k) => heroAttack(k || 'light'),
   block: (v) => { hero.blocking = !!v; document.getElementById('aB').classList.toggle('on', !!v); },
+  noCine: (v) => { raid.noCine = !!v; },
   killAll: () => { for (const e of raid.enemies) { if (!e.dead) hitEnemy(e, 999, false); } },
   choice: (k) => resolveChoice(k),
   eng: () => (raid.engaged ? { hp: raid.engaged.hp, state: raid.engaged.state } : null),
